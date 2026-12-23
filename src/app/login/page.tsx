@@ -3,8 +3,10 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { signInWithPopup } from "firebase/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+import { getFirebaseClient, isFirebaseConfigured } from "@/lib/firebase";
 
 function LoginForm() {
   const params = useSearchParams();
@@ -13,6 +15,36 @@ function LoginForm() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const firebaseReady = isFirebaseConfigured();
+
+  async function handleGoogleLogin() {
+    setError(null);
+    setLoading(true);
+    try {
+      const fb = getFirebaseClient();
+      if (!fb) {
+        setError("Firebase is not configured yet.");
+        return;
+      }
+      const cred = await signInWithPopup(fb.auth, fb.googleProvider);
+      const idToken = await cred.user.getIdToken();
+      const res = await fetch("/api/auth/firebase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setError(d.error || "Google sign-in failed.");
+        return;
+      }
+      window.location.href = !d.user?.onboarding_completed ? "/onboarding" : "/dashboard";
+    } catch (err) {
+      setError((err as Error).message || "Google sign-in canceled.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -101,6 +133,24 @@ function LoginForm() {
             {loading ? "Signing in..." : "Log in"}
           </button>
         </form>
+
+        {firebaseReady && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-[11px] text-[#71717A]">
+              <span className="flex-1 h-px bg-[#E6E5E1]" />
+              <span>or</span>
+              <span className="flex-1 h-px bg-[#E6E5E1]" />
+            </div>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleGoogleLogin}
+              className="w-full py-2.5 rounded-md bg-white border border-[#E6E5E1] text-[#18181B] text-[13px] font-medium hover:bg-[#F2F2F0] cursor-pointer"
+            >
+              Continue with Google
+            </button>
+          </div>
+        )}
 
         <div className="text-[12px] text-[#71717A] text-center border-t border-[#ECECE9] pt-4">
           New here?{" "}

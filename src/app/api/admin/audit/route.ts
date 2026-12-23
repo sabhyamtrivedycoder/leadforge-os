@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApiUser } from "@/lib/auth";
 import { isGlobalKillSwitchActive, queryOne } from "@/lib/db/client";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { getSupabaseStatus } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,8 @@ export async function GET() {
       suppressedEntries: suppressedCount,
     },
     controls: {
-      authProvider: getSupabaseStatus().activeAuthProvider,
+      authProvider: isFirebaseConfigured() ? "firebase_hybrid" : getSupabaseStatus().activeAuthProvider,
+      firebaseConfigured: isFirebaseConfigured(),
       supabaseConfigured: getSupabaseStatus().configured,
       passwordHashing: "scrypt + 16-byte random salt + timingSafeEqual",
       sessionCookies: "HttpOnly, SameSite=Lax, hashed SHA-256 token in SQLite",

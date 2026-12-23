@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Hardened Firestore Security Rules for LeadForge
+// Enforces strict per-user ownership and blocks client-side quota/role tampering.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User profile & clarity brief (role & quota fields cannot be self-elevated from client)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.role == 'user'
+        && request.resource.data.planSlug == 'free'
+        && request.resource.data.quotaLimit == 10
+        && request.resource.data.leadsUsed == 0;
+      allow update: if isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.quotaLimit == resource.data.quotaLimit
+        && request.resource.data.planSlug == resource.data.planSlug;
+      allow delete: if false;
+
+      // Per-user leads subcollection (strictly private)
+      match /leads/{leadId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      // Per-user credit usage ledger (append-only from allowed flows; no deletes/tampering)
+      match /usage/{eventId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
