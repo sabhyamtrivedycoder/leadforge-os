@@ -35,13 +35,22 @@ interface RawUserRow {
   created_at: string;
 }
 
+export function normalizeAuthEmail(email: string): string {
+  // NFKC normalization prevents Unicode homograph/account-hijack collisions
+  return email.normalize("NFKC").trim().toLowerCase();
+}
+
 export function hashPassword(password: string): string {
+  if (Buffer.byteLength(password, "utf8") > 256) {
+    throw new Error("Password exceeds maximum allowed length.");
+  }
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
   return `scrypt$${salt}$${derived}`;
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
+  if (Buffer.byteLength(password, "utf8") > 256) return false;
   const parts = storedHash.split("$");
   if (parts.length !== 3 || parts[0] !== "scrypt") return false;
   const [, salt, hexHash] = parts;
@@ -82,7 +91,7 @@ export function createUserAccount(input: {
   password: string;
 }): SafeUser {
   ensurePlansCatalog();
-  const normalizedEmail = input.email.trim().toLowerCase();
+  const normalizedEmail = normalizeAuthEmail(input.email);
   const existing = queryOne("SELECT id FROM users WHERE email = ?", [normalizedEmail]);
   if (existing) {
     throw new Error("An account with this email already exists.");
@@ -123,7 +132,7 @@ export function createUserAccount(input: {
 
 export function authenticateUser(email: string, password: string): SafeUser | null {
   ensurePlansCatalog();
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = normalizeAuthEmail(email);
   const row = queryOne<RawUserRow>("SELECT * FROM users WHERE email = ?", [normalizedEmail]);
   if (!row) return null;
   if (!verifyPassword(password, row.password_hash)) return null;

@@ -645,7 +645,7 @@
     const errEl = document.getElementById("signupErr");
     errEl.classList.add("hidden");
     const name = document.getElementById("signupName").value.trim();
-    const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+    const email = document.getElementById("signupEmail").value.normalize("NFKC").trim().toLowerCase();
     const password = document.getElementById("signupPassword").value;
 
     if (name.length < 2) { errEl.textContent = "Enter your full name."; errEl.classList.remove("hidden"); return; }
@@ -690,7 +690,7 @@
     e.preventDefault();
     const errEl = document.getElementById("loginErr");
     errEl.classList.add("hidden");
-    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const email = document.getElementById("loginEmail").value.normalize("NFKC").trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
 
     const st = loadStore();

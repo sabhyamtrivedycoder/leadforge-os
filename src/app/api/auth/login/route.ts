@@ -11,13 +11,18 @@ const LoginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const limited = enforceRouteRateLimit(req, "auth_login", 10, 15 * 60_000);
-  if (limited) return limited;
+  const ipLimited = enforceRouteRateLimit(req, "auth_login_ip", 10, 15 * 60_000);
+  if (ipLimited) return ipLimited;
 
   const parsed = LoginSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
   }
+
+  // Secondary per-account throttle defends against spoofed/distributed IP brute-force
+  const emailKey = parsed.data.email.normalize("NFKC").trim().toLowerCase();
+  const acctLimited = enforceRouteRateLimit(req, "auth_login_acct", 8, 15 * 60_000, emailKey);
+  if (acctLimited) return acctLimited;
 
   const user = authenticateUser(parsed.data.email, parsed.data.password);
   if (!user) {

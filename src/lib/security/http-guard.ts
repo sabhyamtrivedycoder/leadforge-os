@@ -7,11 +7,17 @@ interface RateEntry {
 const store = new Map<string, RateEntry>();
 
 export function getClientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
-  return "127.0.0.1";
+  // Prevent Spoofed IP Header bypass: only trust forwarded headers when explicitly behind a trusted proxy.
+  if (process.env.TRUST_PROXY === "true") {
+    const realIp = req.headers.get("x-real-ip");
+    if (realIp && realIp.trim()) return realIp.trim().slice(0, 64);
+    const fwd = req.headers.get("x-forwarded-for");
+    if (fwd) {
+      const hops = fwd.split(",").map((h) => h.trim()).filter(Boolean);
+      if (hops.length > 0) return hops[hops.length - 1].slice(0, 64);
+    }
+  }
+  return "direct-client";
 }
 
 export function checkSlidingRateLimit(
