@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>LeadForge — Focused Lead Discovery &amp; Outreach Platform</title>
-  <meta name="description" content="Multi-category lead generation across Manual, Semi-Auto, and Automated workflows. 10 free leads after login, 6-question clarity brief, real public data sources, zero fake data." />
+  <title>LeadForge — Find Real Leads Faster</title>
+  <meta name="description" content="Focused lead discovery and outreach platform across Manual, Semi-Auto, and Automated workflows. Start free with 10 leads after login." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -21,145 +21,124 @@
       --muted: #71717A;
       --cobalt: #1D4ED8;
       --emerald: #047857;
+      --amber: #B45309;
+      --red: #B91C1C;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.5;
-    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5; }
     .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      height: 56px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
-    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 500; }
-    .nav-links a { color: var(--secondary); text-decoration: none; }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-links a.btn-primary { color: #fff; }
-    .nav-links a.btn-primary:hover { color: #fff; background: #27272A; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
-      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--ink); color: #fff; }
+    /* Buttons & Inputs */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; text-decoration: none; font-family: inherit; transition: 0.15s ease; }
+    .btn-primary { background: var(--ink); color: #FFFFFF; }
     .btn-primary:hover { background: #27272A; }
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
     .btn-secondary:hover { background: var(--subtle); }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-danger { background: #FFFFFF; color: var(--red); border-color: #FECACA; }
+    .btn-danger:hover { background: #FEF2F2; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .hero {
-      padding: 72px 0 64px;
-      display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center;
-    }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 4px 10px; border-radius: 999px;
-      background: var(--surface); border: 1px solid var(--border);
-      font-size: 12px; color: var(--secondary);
-    }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
-    h1 {
-      font-size: clamp(32px, 4.5vw, 46px);
-      line-height: 1.08; letter-spacing: -0.03em; margin: 16px 0; font-weight: 600;
-    }
-    h2 { font-size: 26px; letter-spacing: -0.02em; margin: 6px 0 0; font-weight: 600; }
-    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-    .lead { font-size: 16px; color: var(--secondary); max-width: 540px; margin: 0 0 24px; }
-    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .step-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 12px; border-radius: 8px;
-      background: #FAFAF9; border: 1px solid #ECECE9;
-      font-size: 13px;
-    }
-    .step-row + .step-row { margin-top: 8px; }
-
-    section.band { padding: 64px 0; border-top: 1px solid var(--border); }
-    section.band-white { background: var(--surface); }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-
-    .mode-tag {
-      display: inline-block; padding: 2px 8px; border-radius: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary);
-    }
-
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 6px;
-      border: 1px solid var(--border); background: #FAFAF9;
-      font-family: inherit; font-size: 13px; color: var(--ink);
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: #fff; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border); background: #FAFAF9; font-family: inherit; font-size: 13px; color: var(--ink); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: #FFFFFF; }
     label.field { display: block; font-size: 12px; font-weight: 500; color: #3F3F46; margin-bottom: 5px; }
 
-    .check-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: #FAFAF9; font-size: 12px; color: #3F3F46; cursor: pointer; user-select: none;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--secondary); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+    .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: #FAFAF9; color: #3F3F46; white-space: nowrap; }
+    .badge-emerald { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .badge-amber { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .badge-red { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+    .badge-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .alert { padding: 10px 12px; border-radius: 6px; font-size: 12px; border: 1px solid; }
+    .alert-err { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .alert-ok { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .alert-info { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+
+    /* Public Header */
+    .pub-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .pub-nav { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; }
+    .nav-group { display: flex; align-items: center; gap: 16px; }
+    .nav-link { font-size: 13px; font-weight: 500; color: var(--secondary); background: none; border: 0; cursor: pointer; font-family: inherit; padding: 4px; text-decoration: none; }
+    .nav-link:hover { color: var(--ink); }
+
+    /* Landing */
+    .hero { padding: 72px 0 60px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; }
+    h1 { font-size: clamp(32px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; margin: 16px 0; font-weight: 600; }
+    h2 { font-size: 26px; letter-spacing: -0.02em; margin: 6px 0 0; font-weight: 600; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #FAFAF9; border: 1px solid #ECECE9; font-size: 13px; }
+    .step-row + .step-row { margin-top: 8px; }
+    section.band { padding: 60px 0; border-top: 1px solid var(--border); }
+    section.band-white { background: var(--surface); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    /* Auth Card */
+    .auth-wrap { max-width: 410px; margin: 64px auto; padding: 0 20px; }
+    .pw-wrap { position: relative; }
+    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 500; cursor: pointer; }
+
+    /* Onboarding */
+    .onboard-wrap { max-width: 660px; margin: 40px auto; padding: 0 20px; }
+    .progress-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--ink); transition: width 0.25s ease; }
+    .opt-card { width: 100%; text-align: left; padding: 13px 15px; border-radius: 8px; border: 1px solid var(--border); background: #FFFFFF; cursor: pointer; font-family: inherit; transition: 0.12s ease; }
+    .opt-card:hover { background: #FAFAF9; }
+    .opt-card.active { border-color: var(--ink); background: #FAFAF9; box-shadow: inset 0 0 0 1px var(--ink); }
+    .chip { display: inline-flex; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: #FAFAF9; font-size: 12px; color: #3F3F46; cursor: pointer; user-select: none; }
     .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-    .price-val { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
-    ul.clean { list-style: none; padding: 0; margin: 14px 0 0; }
+    /* App Workspace */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 232px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; }
+    .sidebar-top { height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
+    .side-nav { padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+    .side-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 8px 12px; border-radius: 6px; background: none; border: 0; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--secondary); cursor: pointer; }
+    .side-btn:hover { background: var(--bg); color: var(--ink); }
+    .side-btn.active { background: var(--subtle); color: var(--ink); }
+    .sidebar-foot { padding: 12px; border-top: 1px solid var(--border); background: #FAFAF9; display: flex; flex-direction: column; gap: 10px; }
+    .quota-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .app-main { flex: 1; min-width: 0; padding: 28px 32px; max-width: 1280px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 10px 12px; font-size: 11px; font-family: "JetBrains Mono", monospace; text-transform: uppercase; color: var(--muted); background: #FAFAF9; border-bottom: 1px solid var(--border); font-weight: 500; }
+    td { padding: 11px 12px; border-bottom: 1px solid #F1F0EC; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFAF9; }
+
+    .price-val { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+    ul.clean { list-style: none; padding: 0; margin: 12px 0 0; }
     ul.clean li { font-size: 13px; color: #3F3F46; padding: 5px 0; border-bottom: 1px solid #F4F4F2; }
     ul.clean li:last-child { border-bottom: none; }
 
-    .result-box {
-      background: #FAFAF9; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px; font-size: 12px; white-space: pre-wrap; word-break: break-word;
-    }
-    .lead-item {
-      padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-    }
-    .lead-item + .lead-item { margin-top: 8px; }
-    .lead-item a { color: var(--cobalt); text-decoration: none; font-size: 12px; }
-    .lead-item a:hover { text-decoration: underline; }
-
-    .code-bar {
-      background: #18181B; color: #F4F4F5; padding: 14px 16px; border-radius: 8px;
-      font-size: 12px; overflow-x: auto; line-height: 1.6;
-    }
-
-    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 24px 0; font-size: 12px; color: var(--muted); }
-    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer.pub-foot { border-top: 1px solid var(--border); background: var(--surface); padding: 22px 0; font-size: 12px; color: var(--muted); }
 
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding: 48px 0; }
-      .grid-3, .grid-5, .grid-2 { grid-template-columns: 1fr; }
-      .nav-links .hide-sm { display: none; }
+      .hero, .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--border); }
+      .app-main { padding: 20px 16px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#top">
+
+<!-- ==================== PUBLIC SHELL (Landing / Login / Signup / Public Pricing) ==================== -->
+<div id="publicShell">
+  <header class="pub-header">
+    <div class="container pub-nav">
+      <button class="brand" data-go="landing">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect width="24" height="24" rx="6" fill="#18181B"></rect>
           <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
@@ -167,386 +146,1303 @@
           <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
         </svg>
         <span>LeadForge</span>
-      </a>
-      <nav class="nav-links">
-        <a class="hide-sm" href="#modes">Modes</a>
-        <a class="hide-sm" href="#clarity">Clarity Brief</a>
-        <a class="hide-sm" href="#live">Live Demo</a>
-        <a class="hide-sm" href="#pricing">Pricing</a>
-        <a class="hide-sm" href="#security">Security</a>
-        <a class="btn btn-primary btn-sm" href="https://github.com/sabhyamtrivedycoder/leadforge-os" target="_blank" rel="noreferrer">View Repo</a>
-      </nav>
+      </button>
+      <div class="nav-group">
+        <button class="nav-link" data-go="publicPricing">Pricing</button>
+        <button class="nav-link" data-go="login">Log in</button>
+        <button class="btn btn-primary btn-sm" data-go="signup">Start free</button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
+  <!-- LANDING -->
+  <main id="view-landing">
     <div class="container hero">
       <div>
-        <div class="pill"><span class="dot"></span> Real public data sources &middot; 10 free leads after login</div>
+        <div class="pill"><span class="dot"></span> 10 free leads after login &middot; No card required</div>
         <h1>Find real leads the way your team actually works.</h1>
-        <p class="lead">
-          Run discovery manually, approve AI-assisted verdicts before outreach, or automate the full pipeline with rate limits, CSRF guards, and compliance controls. Zero fake data.
+        <p style="font-size:16px;color:var(--secondary);max-width:520px;margin:0 0 24px;">
+          Choose Manual search, Semi-Auto approval queues, or Automated workflows across 10 industries. Answer 6 short questions after signup so we match the right businesses for you.
         </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#live">Try live HN lead pull</a>
-          <a class="btn btn-secondary" href="#clarity">Build your 6-step brief</a>
-          <a class="btn btn-secondary" href="#deploy">Run full-stack app</a>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" data-go="signup">Get 10 free leads</button>
+          <button class="btn btn-secondary" data-go="login">Log in</button>
+          <button class="btn btn-secondary" data-go="publicPricing">View pricing</button>
         </div>
-        <p style="font-size:12px;color:var(--muted);margin-top:14px;">
-          Note: GitHub Pages hosts this static public site &amp; live browser-side Hacker News pull. Full login, SQLite sessions, 10-lead quota ledger, admin RBAC, and CSRF middleware run in the Next.js server included in this repository.
-        </p>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ECECE9;padding-bottom:10px;margin-bottom:12px;">
-          <span style="font-size:12px;font-weight:600;">Full-Stack Workflow</span>
-          <span class="mono" style="font-size:11px;color:var(--muted);">Next.js + SQLite</span>
+          <span style="font-size:12px;font-weight:600;">How it works</span>
+          <span class="mono" style="font-size:11px;color:var(--muted);">2 min setup</span>
         </div>
-        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">01</span>Sign up &amp; claim 10 free leads</span><span class="mono" style="font-size:11px;color:var(--secondary);">scrypt auth</span></div>
-        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">02</span>Complete 6 clarity Q&amp;As</span><span class="mono" style="font-size:11px;color:var(--secondary);">ICP brief</span></div>
-        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">03</span>Pull real API leads or CSV</span><span class="mono" style="font-size:11px;color:var(--secondary);">0 fake rows</span></div>
-        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">04</span>Audit TTFB, SSL, MX/SPF/DMARC</span><span class="mono" style="font-size:11px;color:var(--secondary);">SSRF-safe</span></div>
-        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">05</span>Manual, Semi-Auto, or Full Auto</span><span class="mono" style="font-size:11px;color:var(--secondary);">Your gate</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">01</span>Create your account</span><span class="mono" style="font-size:11px;color:var(--emerald);">+10 free</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">02</span>Answer 6 quick questions</span><span class="mono" style="font-size:11px;color:var(--secondary);">Clarity brief</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">03</span>Find real businesses</span><span class="mono" style="font-size:11px;color:var(--secondary);">Live data</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">04</span>Review &amp; qualify leads</span><span class="mono" style="font-size:11px;color:var(--secondary);">Scored fit</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">05</span>Reach out or export CSV</span><span class="mono" style="font-size:11px;color:var(--secondary);">Ready</span></div>
       </div>
     </div>
 
-    <section id="modes" class="band band-white">
+    <section class="band band-white">
       <div class="container">
-        <div class="eyebrow mono">Three Operating Modes</div>
-        <h2>From manual control to guarded automation.</h2>
-        <div class="grid-3" style="margin-top:24px;">
+        <div class="eyebrow mono">Three Modes</div>
+        <h2>Work manually, with help, or automatically.</h2>
+        <div class="grid-3" style="margin-top:22px;">
           <div class="card" style="background:#FAFAF9;">
-            <span class="mode-tag mono">Manual</span>
-            <h3 style="margin:12px 0 6px;font-size:16px;">Research Workbench</h3>
-            <p style="margin:0;font-size:13px;color:var(--secondary);">Generate Boolean search dorks, upload CSVs (1 MB limit), enter leads directly, run site/DNS audits, and copy outreach scripts.</p>
-          </div>
-          <div class="card" style="background:#FAFAF9;">
-            <span class="mode-tag mono">Semi-Auto</span>
-            <h3 style="margin:12px 0 6px;font-size:16px;">Human-in-the-Loop Queue</h3>
-            <p style="margin:0;font-size:13px;color:var(--secondary);">Batch-discover from free public sources, inspect explainable fit verdicts, and approve or edit every draft before anything enters the outbox.</p>
+            <span class="badge mono">Manual</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Full human control</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Add businesses yourself, import CSVs, generate search queries, and copy tailored outreach scripts.</p>
           </div>
           <div class="card" style="background:#FAFAF9;">
-            <span class="mode-tag mono">Full Auto</span>
-            <h3 style="margin:12px 0 6px;font-size:16px;">Guarded Autopilot</h3>
-            <p style="margin:0;font-size:13px;color:var(--secondary);">Durable SQLite state machine with idempotency keys, daily caps, business-hour windows, circuit breakers, suppression checks, and kill switch.</p>
+            <span class="badge mono">Semi-Auto</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Approve before sending</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Automatically pull and score prospects, then review every draft in your Approval Queue before outreach.</p>
           </div>
-        </div>
-
-        <div style="margin-top:36px;">
-          <div class="eyebrow mono" style="margin-bottom:12px;">Ten Industry Categories</div>
-          <div class="grid-5">
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Local SMB</strong><div style="font-size:11px;color:var(--muted);">Overpass &middot; BANT</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">B2B SaaS</strong><div style="font-size:11px;color:var(--muted);">HN &amp; YC &middot; CHAMP</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">E-commerce</strong><div style="font-size:11px;color:var(--muted);">Store Audit &middot; BANT</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Agencies</strong><div style="font-size:11px;color:var(--muted);">GitHub &middot; CHAMP</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Real Estate</strong><div style="font-size:11px;color:var(--muted);">Overpass &middot; MEDDIC</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Startups</strong><div style="font-size:11px;color:var(--muted);">YC OSS &middot; CHAMP</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Enterprise</strong><div style="font-size:11px;color:var(--muted);">SEC EDGAR &middot; MEDDIC</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Recruiting</strong><div style="font-size:11px;color:var(--muted);">GitHub &amp; HN &middot; BANT</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Creators</strong><div style="font-size:11px;color:var(--muted);">Dorks &amp; CSV &middot; BANT</div></div>
-            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Luxury / Export</strong><div style="font-size:11px;color:var(--muted);">Audit &middot; MEDDIC</div></div>
+          <div class="card" style="background:#FAFAF9;">
+            <span class="badge mono">Full Auto</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Hands-off pipeline</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Automatically find, score, deduplicate, and queue ready-to-send leads within your daily limits.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="clarity" class="band">
+    <section class="band">
       <div class="container">
-        <div class="eyebrow mono">Post-Login Clarity Flow</div>
-        <h2>Interactive 6-Question Target Brief</h2>
-        <p style="font-size:14px;color:var(--secondary);margin:6px 0 22px;max-width:600px;">
-          Answer these 6 questions to align on what to find, where to find it, in which industry, and how automated LeadForge should run.
-        </p>
-
-        <div class="grid-2">
-          <div class="card" style="display:grid;gap:14px;">
-            <div>
-              <label class="field" for="q1">1. What are you offering?</label>
-              <input id="q1" type="text" placeholder="e.g. Fast custom websites and redesigns" value="Fast custom websites and redesigns" />
-            </div>
-            <div>
-              <label class="field" for="q2">2. Which industry category first?</label>
-              <select id="q2">
-                <option value="Local Businesses & SMBs">Local Businesses &amp; SMBs</option>
-                <option value="B2B SaaS & Software" selected>B2B SaaS &amp; Software</option>
-                <option value="E-commerce & D2C Brands">E-commerce &amp; D2C Brands</option>
-                <option value="Agencies & Consultancies">Agencies &amp; Consultancies</option>
-                <option value="Real Estate & Luxury Property">Real Estate &amp; Luxury Property</option>
-                <option value="Startups & Funded Ventures">Startups &amp; Funded Ventures</option>
-                <option value="Enterprise & Public Companies">Enterprise &amp; Public Companies</option>
-                <option value="Recruiting & Technical Talent">Recruiting &amp; Technical Talent</option>
-                <option value="Creators & Influencers">Creators &amp; Influencers</option>
-                <option value="Hospitality, Luxury & Exports">Hospitality, Luxury &amp; Exports</option>
-              </select>
-            </div>
-            <div class="grid-2" style="gap:10px;">
-              <div>
-                <label class="field" for="q3a">3. Who is the ideal customer?</label>
-                <input id="q3a" type="text" value="Early-stage SaaS founders" />
-              </div>
-              <div>
-                <label class="field" for="q3b">Target city / region</label>
-                <input id="q3b" type="text" value="San Francisco" />
-              </div>
-            </div>
-            <div>
-              <label class="field">4. Where should we look?</label>
-              <div class="check-row" id="q4">
-                <span class="chip active" data-val="Hacker News Algolia">Hacker News</span>
-                <span class="chip" data-val="OpenStreetMap Overpass">OpenStreetMap</span>
-                <span class="chip" data-val="YC Startup Index">YC Index</span>
-                <span class="chip" data-val="GitHub Public API">GitHub</span>
-                <span class="chip" data-val="SEC EDGAR Filings">SEC EDGAR</span>
-                <span class="chip" data-val="CSV Upload">CSV Upload</span>
-              </div>
-            </div>
-            <div>
-              <label class="field">5. Which signals matter most?</label>
-              <div class="check-row" id="q5">
-                <span class="chip active" data-val="Slow or outdated site">Slow/outdated site</span>
-                <span class="chip active" data-val="Recently launched">Recently launched</span>
-                <span class="chip" data-val="Actively hiring">Hiring</span>
-                <span class="chip" data-val="Missing SSL/SEO/OG">Missing SSL/SEO</span>
-                <span class="chip" data-val="Free webmail on business">Free webmail</span>
-              </div>
-            </div>
-            <div>
-              <label class="field" for="q6">6. Operating mode</label>
-              <select id="q6">
-                <option value="Manual">Manual (full human control)</option>
-                <option value="Semi-Auto (HITL)" selected>Semi-Auto (recommended review queue)</option>
-                <option value="Full Auto (Autopilot)">Full Auto (guarded state machine)</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="genBriefBtn" type="button">Generate clarity brief &amp; search query</button>
-          </div>
-
-          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:14px;">Generated Clarity Brief</strong>
-              <button class="btn btn-secondary btn-sm" id="copyBriefBtn" type="button">Copy JSON</button>
-            </div>
-            <div class="result-box mono" id="briefOut"></div>
-          </div>
-        </div>
+        <div class="eyebrow mono">Industries</div>
+        <h2>Built for ten major lead categories.</h2>
+        <div class="grid-5" style="margin-top:20px;" id="landingCats"></div>
       </div>
     </section>
 
-    <section id="live" class="band band-white">
+    <section class="band band-white">
       <div class="container">
-        <div class="eyebrow mono">Zero Fake Data Proof</div>
-        <h2>Live Public API Lead Pull (Hacker News)</h2>
-        <p style="font-size:14px;color:var(--secondary);margin:6px 0 18px;max-width:620px;">
-          Queries the real public <span class="mono">hn.algolia.com</span> endpoint directly from your browser for recent <strong>Show HN</strong> launches. No keys, no mock arrays.
-        </p>
-        <div class="card">
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
-            <div style="flex:1;min-width:200px;">
-              <label class="field" for="hnQuery">Topic / keyword</label>
-              <input id="hnQuery" type="text" value="saas" placeholder="e.g. saas, ai, crm, ecommerce" />
-            </div>
-            <div style="width:120px;">
-              <label class="field" for="hnLimit">Limit</label>
-              <select id="hnLimit">
-                <option value="3">3 leads</option>
-                <option value="5" selected>5 leads</option>
-                <option value="10">10 leads</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="hnFetchBtn" type="button">Pull real leads</button>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="eyebrow mono">Pricing</div>
+            <h2>Start free with 10 leads.</h2>
           </div>
-          <div id="hnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Click &ldquo;Pull real leads&rdquo; to query live Hacker News launches.</div>
-          <div id="hnResults"></div>
+          <button class="nav-link" style="color:var(--cobalt);" data-go="publicPricing">Compare all plans</button>
         </div>
-      </div>
-    </section>
-
-    <section id="pricing" class="band">
-      <div class="container">
-        <div class="eyebrow mono">Transparent Pricing</div>
-        <h2>Start free with 10 real leads after login.</h2>
-        <div class="grid-3" style="margin-top:24px;">
-          <div class="card">
-            <div style="font-size:14px;font-weight:600;">Free</div>
-            <div class="price-val mono" style="margin-top:8px;">$0 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">10 free leads granted on signup. No card required.</p>
-            <ul class="clean">
-              <li>10 verified discovery or CSV leads</li>
-              <li>6-question ICP clarity brief</li>
-              <li>All 10 industry categories</li>
-              <li>Manual + Semi-Auto HITL queue</li>
-              <li>Live site &amp; DNS MX/SPF/DMARC audit</li>
-            </ul>
-          </div>
-          <div class="card" style="border-color:var(--ink);">
-            <div style="font-size:14px;font-weight:600;">Starter</div>
-            <div class="price-val mono" style="margin-top:8px;">$29 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">For solo founders and boutique agencies.</p>
-            <ul class="clean">
-              <li>250 leads per month</li>
-              <li>Full Autopilot state-machine pipeline</li>
-              <li>Short-circuit waterfall trace receipts</li>
-              <li>BYOK Hunter, Apollo &amp; LLM adapters</li>
-              <li>Compliance &amp; suppression enforcement</li>
-            </ul>
-          </div>
-          <div class="card">
-            <div style="font-size:14px;font-weight:600;">Pro</div>
-            <div class="price-val mono" style="margin-top:8px;">$79 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">For high-volume outbound teams.</p>
-            <ul class="clean">
-              <li>1,500 leads per month</li>
-              <li>HMAC-SHA256 outbound webhooks</li>
-              <li>Unlimited campaigns &amp; ICP briefs</li>
-              <li>Custom sending windows &amp; daily caps</li>
-              <li>GDPR / CAN-SPAM / DPDP audit log</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="security" class="band band-white">
-      <div class="container">
-        <div class="eyebrow mono">Security Audit Summary</div>
-        <h2>Hardened before shipping.</h2>
-        <div class="grid-3" style="margin-top:20px;">
-          <div class="card">
-            <strong style="font-size:14px;">Auth, RBAC &amp; Sessions</strong>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">Salted <span class="mono">scrypt</span> password hashing (<span class="mono">timingSafeEqual</span>), SHA-256 hashed DB sessions, <span class="mono">HttpOnly SameSite=Lax</span> cookies, <span class="mono">ADMIN_EMAIL</span> RBAC guarding <span class="mono">/admin</span>, optional Supabase config.</p>
-          </div>
-          <div class="card">
-            <strong style="font-size:14px;">CSRF, CORS &amp; Headers</strong>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">Edge middleware blocks cross-origin mutations, enforces strict origin allowlist (no wildcard <span class="mono">*</span>), sets CSP, HSTS, <span class="mono">X-Frame-Options: DENY</span>, <span class="mono">nosniff</span>, and disables source maps.</p>
-          </div>
-          <div class="card">
-            <strong style="font-size:14px;">SSRF, SQL &amp; Rate Limits</strong>
-            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">100% parameterized SQLite queries, zero <span class="mono">dangerouslySetInnerHTML</span>, private-IP SSRF blocking, 1 MB CSV cap, formula neutralization, and sliding-window HTTP <span class="mono">429</span> rate limiting.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="deploy" class="band">
-      <div class="container">
-        <div class="eyebrow mono">Run The Full-Stack App</div>
-        <h2>Clone and launch locally in 30 seconds.</h2>
-        <pre class="code-bar mono" style="margin-top:16px;">git clone https://github.com/sabhyamtrivedycoder/leadforge-os.git
-cd leadforge-os
-npm install
-npm test        # 25/25 unit, auth, quota &amp; security tests
-npm run dev     # Opens full Next.js app with login, 10 free leads &amp; SQLite</pre>
+        <div class="grid-3" style="margin-top:22px;" id="landingPricing"></div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
-      <span>LeadForge &mdash; Built by Sabhyam Trivedy. Real public sources, clear quotas, zero fake data.</span>
-      <a href="https://github.com/sabhyamtrivedycoder/leadforge-os" target="_blank" rel="noreferrer" style="color:var(--ink);text-decoration:none;font-weight:500;">github.com/sabhyamtrivedycoder/leadforge-os</a>
+  <!-- LOGIN -->
+  <main id="view-login" class="hidden">
+    <div class="auth-wrap">
+      <div class="card" style="display:grid;gap:18px;">
+        <div>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
+            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
+            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
+            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
+          </svg>
+          <h1 style="font-size:21px;margin:12px 0 4px;letter-spacing:-0.02em;">Log in to LeadForge</h1>
+          <p style="font-size:13px;color:var(--muted);margin:0;">Access your leads, clarity brief, and outreach queue.</p>
+        </div>
+        <form id="loginForm" style="display:grid;gap:14px;">
+          <div>
+            <label class="field" for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label class="field" for="loginPassword">Password</label>
+            <div class="pw-wrap">
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" style="padding-right:52px;" />
+              <button type="button" class="pw-toggle" data-toggle="loginPassword">Show</button>
+            </div>
+          </div>
+          <div id="loginErr" class="alert alert-err hidden"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Log in</button>
+        </form>
+        <div style="text-align:center;font-size:12px;color:var(--muted);border-top:1px solid #ECECE9;padding-top:14px;">
+          New here? <button class="nav-link" style="color:var(--cobalt);font-size:12px;" data-go="signup">Create account (10 free leads)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SIGNUP -->
+  <main id="view-signup" class="hidden">
+    <div class="auth-wrap">
+      <div class="card" style="display:grid;gap:18px;">
+        <div>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
+            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
+            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
+            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
+          </svg>
+          <h1 style="font-size:21px;margin:12px 0 4px;letter-spacing:-0.02em;">Create your account</h1>
+          <p style="font-size:13px;color:var(--muted);margin:0;">Includes <strong>10 free leads</strong> after signup, plus a quick 6-question brief.</p>
+        </div>
+        <form id="signupForm" style="display:grid;gap:14px;">
+          <div>
+            <label class="field" for="signupName">Full name</label>
+            <input id="signupName" type="text" required placeholder="Your name" />
+          </div>
+          <div>
+            <label class="field" for="signupEmail">Work email</label>
+            <input id="signupEmail" type="email" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label class="field" for="signupPassword">Password (min 8 characters)</label>
+            <div class="pw-wrap">
+              <input id="signupPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a password" style="padding-right:52px;" />
+              <button type="button" class="pw-toggle" data-toggle="signupPassword">Show</button>
+            </div>
+          </div>
+          <div id="signupErr" class="alert alert-err hidden"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Create account &amp; get 10 free leads</button>
+        </form>
+        <div style="text-align:center;font-size:12px;color:var(--muted);border-top:1px solid #ECECE9;padding-top:14px;">
+          Already have an account? <button class="nav-link" style="color:var(--cobalt);font-size:12px;" data-go="login">Log in</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PUBLIC PRICING -->
+  <main id="view-publicPricing" class="hidden">
+    <div class="container" style="padding:56px 24px;">
+      <div class="eyebrow mono">Pricing</div>
+      <h1 style="font-size:32px;margin:8px 0;">Simple, transparent plans.</h1>
+      <p style="font-size:14px;color:var(--secondary);max-width:540px;margin:0 0 28px;">
+        Start free with 10 leads after login. Upgrade anytime as your pipeline grows.
+      </p>
+      <div class="grid-3" id="publicPricingCards"></div>
+    </div>
+  </main>
+
+  <footer class="pub-foot">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <span>LeadForge &copy; 2026</span>
+      <span>10 free leads after login &middot; Real public data sources</span>
     </div>
   </footer>
+</div>
 
-  <script>
-    function bindChips(containerId) {
-      document.getElementById(containerId).addEventListener("click", (e) => {
-        const chip = e.target.closest(".chip");
-        if (!chip) return;
-        chip.classList.toggle("active");
+<!-- ==================== ONBOARDING (6-QUESTION CLARITY BRIEF) ==================== -->
+<div id="onboardingShell" class="hidden">
+  <header class="pub-header">
+    <div class="container pub-nav" style="max-width:740px;">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#18181B"></rect>
+          <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
+          <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
+          <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
+        </svg>
+        <span>LeadForge Setup</span>
+      </div>
+      <button class="nav-link" id="onboardLogout">Log out</button>
+    </div>
+  </header>
+
+  <div class="onboard-wrap">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+      <span class="mono" id="obStepLabel">Question 1 of 6</span>
+      <span>Clarity Brief</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="obProgress" style="width:16.6%;"></div></div>
+
+    <div class="card" style="margin-top:20px;">
+      <div id="obBody"></div>
+      <div id="obErr" class="alert alert-err hidden" style="margin-top:14px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ECECE9;padding-top:16px;margin-top:22px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="obBack">Back</button>
+        <button type="button" class="btn btn-primary" id="obNext">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTHENTICATED APP WORKSPACE ==================== -->
+<div id="appShell" class="app-shell hidden">
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-top">
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
+            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
+            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
+            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
+          </svg>
+          <div>
+            <div style="font-size:14px;font-weight:600;line-height:1.1;">LeadForge</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:400;" id="sidePlanLabel">Free plan</div>
+          </div>
+        </div>
+      </div>
+      <nav class="side-nav" id="sideNav">
+        <button class="side-btn active" data-tab="overview"><span>Overview</span></button>
+        <button class="side-btn" data-tab="discover"><span>Find Leads</span></button>
+        <button class="side-btn" data-tab="leads"><span>Leads</span><span class="badge mono" id="sideLeadBadge">0</span></button>
+        <button class="side-btn" data-tab="queue"><span>Approval Queue</span><span class="badge mono" id="sideQueueBadge">0</span></button>
+        <button class="side-btn" data-tab="brief"><span>Target Brief</span></button>
+        <button class="side-btn" data-tab="billing"><span>Plan &amp; Billing</span></button>
+      </nav>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="quota-box">
+        <div style="display:flex;justify-content:space-between;font-size:11px;">
+          <span style="font-weight:500;">Lead Credits</span>
+          <span class="mono tabular" id="sideQuotaLeft">10 left</span>
+        </div>
+        <div class="progress-track" style="height:5px;margin:7px 0;">
+          <div class="progress-fill" id="sideQuotaBar" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+          <span class="mono tabular" id="sideQuotaUsed">0/10 used</span>
+          <button type="button" style="background:none;border:0;color:var(--cobalt);font-size:11px;font-weight:500;cursor:pointer;padding:0;" data-tab-jump="billing">Upgrade</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px;">
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sideUserName">User</div>
+          <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sideUserEmail">email</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="appLogoutBtn" style="padding:5px 8px;font-size:11px;">Log out</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-main" id="appMain"></main>
+</div>
+
+<script>
+(() => {
+  /* ==================== STATIC CATALOGS ==================== */
+  const CATEGORIES = [
+    { slug: "local_smb", name: "Local Businesses & SMBs", short: "Local SMB", source: "overpass", fw: "BANT", desc: "Clinics, dentists, salons, cafes, gyms, and local services." },
+    { slug: "b2b_saas", name: "B2B SaaS & Software", short: "B2B SaaS", source: "hackernews", fw: "CHAMP", desc: "Early-stage and growth SaaS products and software tools." },
+    { slug: "ecommerce_d2c", name: "E-commerce & D2C", short: "E-commerce", source: "csv", fw: "BANT", desc: "Online retail, Shopify, WooCommerce, and consumer brands." },
+    { slug: "agencies", name: "Agencies & Consultancies", short: "Agencies", source: "github", fw: "CHAMP", desc: "Design, dev, marketing, and creative client studios." },
+    { slug: "real_estate", name: "Real Estate & Property", short: "Real Estate", source: "overpass", fw: "MEDDIC", desc: "Brokerages, luxury developers, and turnkey builders." },
+    { slug: "startups_funded", name: "Startups & Ventures", short: "Startups", source: "yc_oss", fw: "CHAMP", desc: "YC-backed startups and freshly launched teams." },
+    { slug: "enterprise_public", name: "Enterprise & ABM", short: "Enterprise", source: "csv", fw: "MEDDIC", desc: "Large public accounts and high-ticket sales targets." },
+    { slug: "recruiting_tech", name: "Recruiting & Talent", short: "Recruiting", source: "github", fw: "BANT", desc: "Hiring engineering teams and active OSS maintainers." },
+    { slug: "creators_influencers", name: "Creators & Influencers", short: "Creators", source: "csv", fw: "BANT", desc: "YouTube channels, newsletters, and niche creators." },
+    { slug: "hospitality_luxury", name: "Hospitality & Luxury", short: "Luxury", source: "overpass", fw: "MEDDIC", desc: "Hotels, villas, jewelers, tailors, and exporters." },
+  ];
+
+  const PLANS = [
+    { slug: "free", name: "Free", price: 0, limit: 10, tagline: "10 free leads after login. No card required.", features: ["10 real discovery or CSV leads", "6-question clarity brief", "All 10 industry categories", "Manual & Semi-Auto approval queue", "CSV export"] },
+    { slug: "starter", name: "Starter", price: 29, limit: 250, highlighted: true, tagline: "For solo founders and small agencies.", features: ["250 leads per month", "Everything in Free", "Automated pipeline mode", "Personalized outreach scripts", "Priority filtering"] },
+    { slug: "pro", name: "Pro", price: 79, limit: 1500, tagline: "For high-volume outbound teams.", features: ["1,500 leads per month", "Everything in Starter", "Unlimited target briefs", "Bulk mode & stage actions", "Full credit usage ledger"] },
+  ];
+
+  const OFFERING_TYPES = ["Web / Design Agency", "B2B SaaS Product", "Marketing / SEO", "Freelance / Consulting", "Recruiting / Staffing", "Other"];
+  const SOURCE_OPTIONS = [
+    { id: "hackernews", label: "Hacker News Launches", desc: "Live Show HN founders & new software tools" },
+    { id: "yc_oss", label: "YC Startup Directory", desc: "Real YC startups currently hiring" },
+    { id: "github", label: "GitHub Public Repos", desc: "Active engineering orgs & maintainers" },
+    { id: "overpass", label: "OpenStreetMap Local", desc: "Clinics, cafes, hotels, offices by city" },
+    { id: "csv", label: "CSV Upload / Manual Entry", desc: "Import your own list or add directly" },
+  ];
+  const SIGNAL_OPTIONS = [
+    "Slow, broken, or outdated website",
+    "Missing mobile or SEO setup",
+    "Recently launched product",
+    "Actively hiring or growing",
+    "Using free webmail (@gmail/@hotmail)",
+    "Active open-source or social footprint",
+  ];
+
+  /* ==================== PERSISTENT STORAGE + CRYPTO ==================== */
+  const STORE_KEY = "leadforge_saas_v1";
+  const SESSION_KEY = "leadforge_session_user_v1";
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { users: [], leads: [], usage: [] };
+  }
+  function saveStore(st) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(st));
+  }
+  function uid(prefix) {
+    const arr = new Uint8Array(6);
+    crypto.getRandomValues(arr);
+    return prefix + "_" + Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function hashPassword(password, saltHex) {
+    const enc = new TextEncoder();
+    const salt = saltHex
+      ? new Uint8Array(saltHex.match(/.{2}/g).map((h) => parseInt(h, 16)))
+      : crypto.getRandomValues(new Uint8Array(16));
+    const keyMat = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMat, 256);
+    const sHex = Array.from(salt).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hHex = Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    return `pbkdf2$${sHex}$${hHex}`;
+  }
+  async function verifyPassword(password, stored) {
+    const parts = (stored || "").split("$");
+    if (parts.length !== 3 || parts[0] !== "pbkdf2") return false;
+    const candidate = await hashPassword(password, parts[1]);
+    if (candidate.length !== stored.length) return false;
+    let diff = 0;
+    for (let i = 0; i < candidate.length; i++) diff |= candidate.charCodeAt(i) ^ stored.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function currentUser() {
+    const userId = localStorage.getItem(SESSION_KEY);
+    if (!userId) return null;
+    const st = loadStore();
+    return st.users.find((u) => u.id === userId) || null;
+  }
+  function remainingLeads(u) {
+    return Math.max(0, (u.quotaLimit || 10) - (u.leadsUsed || 0));
+  }
+  function consumeCredit(st, user, count, note) {
+    if (remainingLeads(user) < count) return false;
+    user.leadsUsed = (user.leadsUsed || 0) + count;
+    st.usage.unshift({
+      id: uid("usg"),
+      userId: user.id,
+      type: "lead_used",
+      delta: -count,
+      balance: remainingLeads(user),
+      note,
+      at: new Date().toISOString(),
+    });
+    return true;
+  }
+  function esc(str) {
+    const d = document.createElement("div");
+    d.textContent = String(str ?? "");
+    return d.innerHTML;
+  }
+  function safeUrl(u) {
+    if (!u) return "";
+    const s = String(u).trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+  function csvCell(v) {
+    const s = String(v ?? "");
+    const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  }
+  function catShort(slug) {
+    return (CATEGORIES.find((c) => c.slug === slug) || CATEGORIES[0]).short;
+  }
+
+  /* ==================== RENDER STATIC PUBLIC SECTIONS ==================== */
+  document.getElementById("landingCats").innerHTML = CATEGORIES.map((c) =>
+    `<div class="card" style="padding:14px;"><strong style="font-size:13px;">${esc(c.short)}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(c.fw)} scoring</div></div>`
+  ).join("");
+
+  function renderPricingGrid(targetId) {
+    document.getElementById(targetId).innerHTML = PLANS.map((p) => `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;${p.highlighted ? "border-color:var(--ink);" : ""}">
+        <div>
+          <div style="font-size:15px;font-weight:600;">${esc(p.name)}</div>
+          <div class="price-val mono tabular" style="margin-top:8px;">$${p.price} <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
+          <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">${esc(p.tagline)}</p>
+          <ul class="clean">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        </div>
+        <button class="btn ${p.highlighted ? "btn-primary" : "btn-secondary"}" data-go="signup" style="width:100%;">
+          ${p.slug === "free" ? "Start free (10 leads)" : `Choose ${p.name}`}
+        </button>
+      </div>
+    `).join("");
+  }
+  renderPricingGrid("landingPricing");
+  renderPricingGrid("publicPricingCards");
+
+  /* ==================== NAVIGATION CONTROLLER ==================== */
+  let activeTab = "overview";
+  let obStep = 0;
+  let obDraft = null;
+
+  function showPublic(viewName) {
+    document.getElementById("publicShell").classList.remove("hidden");
+    document.getElementById("onboardingShell").classList.add("hidden");
+    document.getElementById("appShell").classList.add("hidden");
+    ["landing", "login", "signup", "publicPricing"].forEach((v) => {
+      document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function routeApp() {
+    const u = currentUser();
+    if (!u) {
+      showPublic("landing");
+      return;
+    }
+    if (!u.onboardingCompleted) {
+      startOnboarding(u);
+      return;
+    }
+    document.getElementById("publicShell").classList.add("hidden");
+    document.getElementById("onboardingShell").classList.add("hidden");
+    document.getElementById("appShell").classList.remove("hidden");
+    updateSidebar(u);
+    renderAppTab(activeTab);
+  }
+
+  function updateSidebar(u) {
+    const st = loadStore();
+    const myLeads = st.leads.filter((l) => l.userId === u.id);
+    const pendingQ = myLeads.filter((l) => l.stage === "pending_approval").length;
+    const rem = remainingLeads(u);
+    const usedPct = Math.min(100, Math.round(((u.leadsUsed || 0) / Math.max(1, u.quotaLimit)) * 100));
+
+    document.getElementById("sidePlanLabel").textContent = `${u.planSlug.charAt(0).toUpperCase() + u.planSlug.slice(1)} plan`;
+    document.getElementById("sideLeadBadge").textContent = myLeads.length;
+    document.getElementById("sideQueueBadge").textContent = pendingQ;
+    document.getElementById("sideQuotaLeft").textContent = `${rem} left`;
+    document.getElementById("sideQuotaUsed").textContent = `${u.leadsUsed || 0}/${u.quotaLimit} used`;
+    document.getElementById("sideQuotaBar").style.width = `${usedPct}%`;
+    document.getElementById("sideUserName").textContent = u.name;
+    document.getElementById("sideUserEmail").textContent = u.email;
+
+    document.querySelectorAll("#sideNav .side-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === activeTab);
+    });
+  }
+
+  document.body.addEventListener("click", (e) => {
+    const goBtn = e.target.closest("[data-go]");
+    if (goBtn) {
+      showPublic(goBtn.dataset.go);
+      return;
+    }
+    const togBtn = e.target.closest("[data-toggle]");
+    if (togBtn) {
+      const inp = document.getElementById(togBtn.dataset.toggle);
+      if (inp.type === "password") { inp.type = "text"; togBtn.textContent = "Hide"; }
+      else { inp.type = "password"; togBtn.textContent = "Show"; }
+      return;
+    }
+    const tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      activeTab = tabBtn.dataset.tab;
+      routeApp();
+      return;
+    }
+    const jumpBtn = e.target.closest("[data-tab-jump]");
+    if (jumpBtn) {
+      activeTab = jumpBtn.dataset.tabJump;
+      routeApp();
+    }
+  });
+
+  /* ==================== AUTH HANDLERS ==================== */
+  document.getElementById("signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("signupErr");
+    errEl.classList.add("hidden");
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+    const password = document.getElementById("signupPassword").value;
+
+    if (name.length < 2) { errEl.textContent = "Enter your full name."; errEl.classList.remove("hidden"); return; }
+    if (password.length < 8) { errEl.textContent = "Password must be at least 8 characters."; errEl.classList.remove("hidden"); return; }
+
+    const st = loadStore();
+    if (st.users.some((u) => u.email === email)) {
+      errEl.textContent = "An account with this email already exists. Please log in.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    const passwordHash = await hashPassword(password);
+    const user = {
+      id: uid("usr"),
+      name,
+      email,
+      passwordHash,
+      planSlug: "free",
+      quotaLimit: 10,
+      leadsUsed: 0,
+      onboardingCompleted: false,
+      profile: null,
+      createdAt: new Date().toISOString(),
+    };
+    st.users.push(user);
+    st.usage.unshift({
+      id: uid("usg"),
+      userId: user.id,
+      type: "free_grant",
+      delta: 10,
+      balance: 10,
+      note: "Welcome grant: 10 free leads after signup",
+      at: new Date().toISOString(),
+    });
+    saveStore(st);
+    localStorage.setItem(SESSION_KEY, user.id);
+    e.target.reset();
+    routeApp();
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("loginErr");
+    errEl.classList.add("hidden");
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+
+    const st = loadStore();
+    const user = st.users.find((u) => u.email === email);
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      errEl.textContent = "Invalid email or password.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    localStorage.setItem(SESSION_KEY, user.id);
+    e.target.reset();
+    activeTab = "overview";
+    routeApp();
+  });
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    showPublic("landing");
+  }
+  document.getElementById("appLogoutBtn").addEventListener("click", logout);
+  document.getElementById("onboardLogout").addEventListener("click", logout);
+
+  /* ==================== 6-QUESTION CLARITY ONBOARDING ==================== */
+  function startOnboarding(u) {
+    document.getElementById("publicShell").classList.add("hidden");
+    document.getElementById("appShell").classList.add("hidden");
+    document.getElementById("onboardingShell").classList.remove("hidden");
+    obStep = 0;
+    obDraft = u.profile ? JSON.parse(JSON.stringify(u.profile)) : {
+      offeringType: "Web / Design Agency",
+      offering: "",
+      category: "b2b_saas",
+      idealCustomer: "",
+      location: "",
+      ticketSize: "",
+      sources: ["hackernews", "csv"],
+      signals: ["Slow, broken, or outdated website", "Recently launched product"],
+      mode: "semi_auto",
+    };
+    renderObStep();
+  }
+
+  function renderObStep() {
+    const body = document.getElementById("obBody");
+    const err = document.getElementById("obErr");
+    err.classList.add("hidden");
+    document.getElementById("obStepLabel").textContent = `Question ${obStep + 1} of 6`;
+    document.getElementById("obProgress").style.width = `${((obStep + 1) / 6) * 100}%`;
+    document.getElementById("obBack").disabled = obStep === 0;
+    document.getElementById("obNext").textContent = obStep === 5 ? "Save brief & find leads" : "Continue";
+
+    if (obStep === 0) {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">What are you offering?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">So we align lead scoring and outreach copy with what you sell.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          ${OFFERING_TYPES.map((t) => `<span class="chip ${obDraft.offeringType === t ? "active" : ""}" data-ob-type="${esc(t)}">${esc(t)}</span>`).join("")}
+        </div>
+        <textarea id="obOffering" rows="3" placeholder="Example: Fast custom websites and redesigns for growing businesses.">${esc(obDraft.offering)}</textarea>
+      `;
+      body.querySelectorAll("[data-ob-type]").forEach((el) => {
+        el.onclick = () => { obDraft.offeringType = el.dataset.obType; renderObStep(); };
+      });
+      body.querySelector("#obOffering").oninput = (e) => { obDraft.offering = e.target.value; };
+    } else if (obStep === 1) {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">Which industry should we target first?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Pick your main category. You can switch anytime inside Find Leads.</p>
+        <div class="grid-2" style="gap:10px;">
+          ${CATEGORIES.map((c) => `
+            <button type="button" class="opt-card ${obDraft.category === c.slug ? "active" : ""}" data-ob-cat="${c.slug}">
+              <div style="font-size:13px;font-weight:600;">${esc(c.name)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(c.desc)}</div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-ob-cat]").forEach((el) => {
+        el.onclick = () => { obDraft.category = el.dataset.obCat; renderObStep(); };
+      });
+    } else if (obStep === 2) {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">Who is your ideal customer &amp; where?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Gives both of us clarity on the exact targets to pull.</p>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label class="field">Who do we want to find?</label>
+            <input id="obCustomer" value="${esc(obDraft.idealCustomer)}" placeholder="e.g. Early-stage SaaS founders or cosmetic dentists" />
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label class="field">City, country, or region</label>
+              <input id="obLocation" value="${esc(obDraft.location)}" placeholder="e.g. Gurugram, London, or Global" />
+            </div>
+            <div>
+              <label class="field">Typical deal size (optional)</label>
+              <input id="obTicket" value="${esc(obDraft.ticketSize)}" placeholder="e.g. $2,000 - $5,000" />
+            </div>
+          </div>
+        </div>
+      `;
+      body.querySelector("#obCustomer").oninput = (e) => { obDraft.idealCustomer = e.target.value; };
+      body.querySelector("#obLocation").oninput = (e) => { obDraft.location = e.target.value; };
+      body.querySelector("#obTicket").oninput = (e) => { obDraft.ticketSize = e.target.value; };
+    } else if (obStep === 3) {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">Where should we find them?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Select one or more live public sources or CSV upload.</p>
+        <div style="display:grid;gap:8px;">
+          ${SOURCE_OPTIONS.map((s) => `
+            <button type="button" class="opt-card ${obDraft.sources.includes(s.id) ? "active" : ""}" data-ob-src="${s.id}">
+              <div style="font-size:13px;font-weight:600;">${esc(s.label)}</div>
+              <div style="font-size:12px;color:var(--muted);">${esc(s.desc)}</div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-ob-src]").forEach((el) => {
+        el.onclick = () => {
+          const id = el.dataset.obSrc;
+          obDraft.sources = obDraft.sources.includes(id) ? obDraft.sources.filter((x) => x !== id) : [...obDraft.sources, id];
+          renderObStep();
+        };
+      });
+    } else if (obStep === 4) {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">Which signals matter most?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Used to rank leads and craft personalized pitch hooks.</p>
+        <div style="display:grid;gap:8px;">
+          ${SIGNAL_OPTIONS.map((sig) => `
+            <button type="button" class="opt-card ${obDraft.signals.includes(sig) ? "active" : ""}" data-ob-sig="${esc(sig)}" style="font-size:13px;font-weight:500;">${esc(sig)}</button>
+          `).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-ob-sig]").forEach((el) => {
+        el.onclick = () => {
+          const s = el.dataset.obSig;
+          obDraft.signals = obDraft.signals.includes(s) ? obDraft.signals.filter((x) => x !== s) : [...obDraft.signals, s];
+          renderObStep();
+        };
+      });
+    } else {
+      body.innerHTML = `
+        <h2 style="font-size:21px;margin:0 0 4px;">How automated should LeadForge be?</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">You can change mode per lead anytime.</p>
+        <div style="display:grid;gap:10px;">
+          ${[
+            { id: "manual", t: "Manual", d: "You pick, add, review, and reach out directly." },
+            { id: "semi_auto", t: "Semi-Auto (Recommended)", d: "We pull and score leads, then pause drafts in your Approval Queue." },
+            { id: "auto", t: "Full Auto", d: "Automatically qualifies discovered leads into your ready pipeline." },
+          ].map((m) => `
+            <button type="button" class="opt-card ${obDraft.mode === m.id ? "active" : ""}" data-ob-mode="${m.id}">
+              <div style="font-size:14px;font-weight:600;">${m.t}</div>
+              <div style="font-size:12px;color:var(--secondary);margin-top:2px;">${m.d}</div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-ob-mode]").forEach((el) => {
+        el.onclick = () => { obDraft.mode = el.dataset.obMode; renderObStep(); };
       });
     }
-    bindChips("q4");
-    bindChips("q5");
+  }
 
-    function buildBrief() {
-      const offering = document.getElementById("q1").value.trim();
-      const category = document.getElementById("q2").value;
-      const customer = document.getElementById("q3a").value.trim();
-      const location = document.getElementById("q3b").value.trim();
-      const sources = [...document.querySelectorAll("#q4 .chip.active")].map((el) => el.dataset.val);
-      const signals = [...document.querySelectorAll("#q5 .chip.active")].map((el) => el.dataset.val);
-      const mode = document.getElementById("q6").value;
+  document.getElementById("obBack").onclick = () => {
+    if (obStep > 0) { obStep--; renderObStep(); }
+  };
+  document.getElementById("obNext").onclick = () => {
+    const err = document.getElementById("obErr");
+    if (obStep === 0 && !obDraft.offering.trim()) { err.textContent = "Please describe what you are offering."; err.classList.remove("hidden"); return; }
+    if (obStep === 2 && (!obDraft.idealCustomer.trim() || !obDraft.location.trim())) { err.textContent = "Enter both your ideal customer and target location."; err.classList.remove("hidden"); return; }
+    if (obStep === 3 && !obDraft.sources.length) { err.textContent = "Pick at least one lead source."; err.classList.remove("hidden"); return; }
+    if (obStep === 4 && !obDraft.signals.length) { err.textContent = "Select at least one priority signal."; err.classList.remove("hidden"); return; }
 
-      const payload = {
-        offering,
-        category,
-        ideal_customer: customer,
-        target_location: location,
-        preferred_sources: sources,
-        priority_signals: signals,
-        operating_mode: mode,
-        suggested_google_dork: `"${location}" "${customer}" ("contact" OR "enquiry")`,
-        free_leads_after_login: 10
-      };
-      document.getElementById("briefOut").textContent = JSON.stringify(payload, null, 2);
+    if (obStep < 5) {
+      obStep++;
+      renderObStep();
+      return;
     }
 
-    document.getElementById("genBriefBtn").addEventListener("click", buildBrief);
-    document.getElementById("copyBriefBtn").addEventListener("click", () => {
-      navigator.clipboard.writeText(document.getElementById("briefOut").textContent || "");
-      const btn = document.getElementById("copyBriefBtn");
-      btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = "Copy JSON"; }, 1400);
-    });
-    buildBrief();
+    const st = loadStore();
+    const u = st.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+    if (!u) return;
+    u.profile = obDraft;
+    u.onboardingCompleted = true;
+    saveStore(st);
+    activeTab = "discover";
+    routeApp();
+  };
 
-    function safeText(str) {
-      const div = document.createElement("div");
-      div.textContent = str || "";
-      return div.textContent;
-    }
+  /* ==================== HELPER: SCORING & OUTREACH ==================== */
+  function scoreCandidate(cand, profile) {
+    let score = 45;
+    if (cand.url) score += 15;
+    if (cand.email) score += 18;
+    if (cand.phone) score += 10;
+    if (cand.signals && cand.signals.length) score += Math.min(18, cand.signals.length * 8);
+    if (profile && cand.category === profile.category) score += 8;
+    return Math.min(98, score);
+  }
+  function makeDraft(lead, profile) {
+    const offer = profile?.offering || "improving your online customer acquisition";
+    const sig = (lead.signals && lead.signals[0]) || "growing in your space";
+    return `Hi ${lead.contact || "Team"},\n\nI came across ${lead.company} (${sig}). I help ${profile?.idealCustomer || "teams"} with ${offer}.\n\nWould you be open to a quick 2-minute overview tailored to ${lead.company}?`;
+  }
 
-    document.getElementById("hnFetchBtn").addEventListener("click", async () => {
-      const q = document.getElementById("hnQuery").value.trim() || "saas";
-      const limit = Number(document.getElementById("hnLimit").value) || 5;
-      const status = document.getElementById("hnStatus");
-      const out = document.getElementById("hnResults");
-      status.textContent = "Querying https://hn.algolia.com/api/v1/search_by_date ...";
-      out.innerHTML = "";
-      try {
-        const resp = await fetch(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=show_hn&hitsPerPage=${limit}`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
-        const hits = data.hits || [];
-        status.textContent = `Returned ${hits.length} real Show HN lead(s) live from Hacker News.`;
-        hits.forEach((hit) => {
-          const item = document.createElement("div");
-          item.className = "lead-item";
+  /* ==================== WORKSPACE TAB RENDERERS ==================== */
+  function renderAppTab(tab) {
+    const main = document.getElementById("appMain");
+    const st = loadStore();
+    const u = st.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+    if (!u) return;
+    const myLeads = st.leads.filter((l) => l.userId === u.id);
+    const rem = remainingLeads(u);
 
-          const left = document.createElement("div");
-          const title = document.createElement("div");
-          title.style.fontWeight = "600";
-          title.style.fontSize = "13px";
-          title.textContent = safeText((hit.title || "").replace(/^Show HN:\s*/i, ""));
+    if (tab === "overview") {
+      const pending = myLeads.filter((l) => l.stage === "pending_approval").length;
+      const qualified = myLeads.filter((l) => l.stage === "approved" || l.stage === "qualified").length;
+      main.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px;">
+          <div>
+            <h1 style="font-size:23px;margin:0;letter-spacing:-0.02em;">Welcome back, ${esc(u.name.split(" ")[0])}</h1>
+            <p style="font-size:13px;color:var(--muted);margin:3px 0 0;">Real leads only. Your workspace starts clean with 10 free credits.</p>
+          </div>
+          <button class="btn btn-primary" data-tab-jump="discover">Find real leads</button>
+        </div>
 
-          const meta = document.createElement("div");
-          meta.className = "mono";
-          meta.style.fontSize = "11px";
-          meta.style.color = "#71717A";
-          meta.style.marginTop = "3px";
-          meta.textContent = `maker: ${safeText(hit.author)} | points: ${hit.points ?? 0}`;
+        <div class="grid-4" style="margin-bottom:20px;">
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Credits Remaining</div><div class="mono tabular" style="font-size:28px;font-weight:600;margin-top:4px;">${rem}</div><div style="font-size:11px;color:var(--secondary);">of ${u.quotaLimit} (${esc(u.planSlug)})</div></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Saved Leads</div><div class="mono tabular" style="font-size:28px;font-weight:600;margin-top:4px;">${myLeads.length}</div><div style="font-size:11px;color:var(--secondary);">Across ${new Set(myLeads.map((l) => l.category)).size} category</div></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Pending Approval</div><div class="mono tabular" style="font-size:28px;font-weight:600;margin-top:4px;">${pending}</div><div style="font-size:11px;color:var(--secondary);">Semi-Auto queue</div></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Qualified / Ready</div><div class="mono tabular" style="font-size:28px;font-weight:600;margin-top:4px;">${qualified}</div><div style="font-size:11px;color:var(--secondary);">Ready for outreach</div></div>
+        </div>
 
-          left.appendChild(title);
-          left.appendChild(meta);
+        ${u.profile ? `
+          <div class="card" style="margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <div class="eyebrow mono">Your Clarity Brief</div>
+                <strong style="font-size:15px;">${esc(u.profile.offeringType)} targeting ${esc(u.profile.location)}</strong>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-tab-jump="brief">Edit brief</button>
+            </div>
+            <div class="grid-3" style="font-size:13px;border-top:1px solid #ECECE9;padding-top:12px;">
+              <div><div style="font-size:11px;color:var(--muted);">Offering</div><div>${esc(u.profile.offering)}</div></div>
+              <div><div style="font-size:11px;color:var(--muted);">Ideal Customer</div><div>${esc(u.profile.idealCustomer)}</div></div>
+              <div><div style="font-size:11px;color:var(--muted);">Default Mode</div><div class="badge" style="margin-top:3px;">${esc(u.profile.mode.replace("_", " "))}</div></div>
+            </div>
+          </div>
+        ` : ""}
 
-          const right = document.createElement("div");
-          if (hit.url && /^https?:\/\//i.test(hit.url)) {
-            const link = document.createElement("a");
-            link.href = hit.url;
-            link.target = "_blank";
-            link.rel = "noreferrer";
-            link.textContent = "Visit site";
-            right.appendChild(link);
+        ${myLeads.length === 0 ? `
+          <div class="card" style="text-align:center;padding:44px 20px;">
+            <svg width="88" height="56" viewBox="0 0 88 56" fill="none" style="margin:0 auto 14px;display:block;">
+              <rect x="6" y="6" width="76" height="44" rx="6" fill="#FAFAF9" stroke="#E4E4E7"></rect>
+              <rect x="14" y="15" width="22" height="4" rx="2" fill="#D4D4D8"></rect>
+              <rect x="42" y="15" width="32" height="4" rx="2" fill="#E4E4E7"></rect>
+              <line x1="14" y1="26" x2="74" y2="26" stroke="#ECECE9"></line>
+              <rect x="14" y="32" width="16" height="4" rx="2" fill="#E4E4E7"></rect>
+              <rect x="36" y="32" width="24" height="4" rx="2" fill="#F4F4F5"></rect>
+              <circle cx="69" cy="34" r="3" fill="#BFDBFE"></circle>
+            </svg>
+            <h3 style="margin:0 0 6px;font-size:16px;">No leads yet</h3>
+            <p style="font-size:13px;color:var(--muted);max-width:420px;margin:0 auto 16px;">You have <strong>${rem} free leads</strong> ready. Pull real businesses from Hacker News, YC Startups, GitHub, OpenStreetMap, or add a CSV.</p>
+            <button class="btn btn-primary" data-tab-jump="discover">Open Find Leads</button>
+          </div>
+        ` : `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <strong style="font-size:14px;">Recent Saved Leads</strong>
+              <button class="nav-link" style="color:var(--cobalt);" data-tab-jump="leads">View all (${myLeads.length})</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Company</th><th>Category</th><th>Mode</th><th>Score</th><th>Stage</th></tr></thead>
+                <tbody>
+                  ${myLeads.slice(0, 5).map((l) => `
+                    <tr>
+                      <td><div style="font-weight:500;">${esc(l.company)}</div><div class="mono" style="font-size:11px;color:var(--muted);">${esc(l.url || l.location || "-")}</div></td>
+                      <td><span class="badge">${esc(catShort(l.category))}</span></td>
+                      <td><span class="badge mono">${esc(l.mode)}</span></td>
+                      <td class="mono tabular" style="font-weight:600;">${l.score}</td>
+                      <td><span class="badge ${l.stage === "approved" ? "badge-emerald" : l.stage === "pending_approval" ? "badge-amber" : ""}">${esc(l.stage.replace("_", " "))}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `}
+      `;
+    } else if (tab === "discover") {
+      const defCat = u.profile?.category || "b2b_saas";
+      const defLoc = u.profile?.location || "New Delhi";
+      const defMode = u.profile?.mode || "semi_auto";
+      main.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div>
+            <h1 style="font-size:23px;margin:0;letter-spacing:-0.02em;">Find Real Leads</h1>
+            <p style="font-size:13px;color:var(--muted);margin:3px 0 0;">Each newly saved lead uses 1 credit from your account quota.</p>
+          </div>
+          <div class="badge mono" style="padding:6px 10px;font-size:12px;">${rem} credit(s) left</div>
+        </div>
+
+        ${rem <= 0 ? `<div class="alert alert-err" style="margin-bottom:16px;">You have used all ${u.quotaLimit} leads on your ${u.planSlug} plan. <button style="background:none;border:0;color:var(--cobalt);font-weight:600;cursor:pointer;text-decoration:underline;" data-tab-jump="billing">Upgrade plan</button> to unlock more leads.</div>` : ""}
+
+        <div class="card" style="margin-bottom:18px;">
+          <strong style="font-size:15px;">Live Discovery (Public APIs)</strong>
+          <div class="grid-3" style="margin-top:14px;gap:12px;">
+            <div>
+              <label class="field">Source</label>
+              <select id="dSource">
+                <option value="hackernews">Hacker News (Show HN launches)</option>
+                <option value="yc_oss">YC Startups (currently hiring)</option>
+                <option value="github">GitHub (active repos &amp; orgs)</option>
+                <option value="overpass">OpenStreetMap (local businesses)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field">Industry Category</label>
+              <select id="dCat">${CATEGORIES.map((c) => `<option value="${c.slug}" ${c.slug === defCat ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label class="field">Mode</label>
+              <select id="dMode">
+                <option value="manual" ${defMode === "manual" ? "selected" : ""}>Manual (save only)</option>
+                <option value="semi_auto" ${defMode === "semi_auto" ? "selected" : ""}>Semi-Auto (Approval Queue)</option>
+                <option value="auto" ${defMode === "auto" ? "selected" : ""}>Full Auto (auto-qualify)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field">Keyword / Niche</label>
+              <input id="dQuery" value="saas" placeholder="e.g. saas, ai, dentist, crm" />
+            </div>
+            <div>
+              <label class="field">City (for local map search)</label>
+              <input id="dLoc" value="${esc(defLoc)}" placeholder="e.g. New Delhi, London" />
+            </div>
+            <div>
+              <label class="field">How many</label>
+              <select id="dLimit">
+                <option value="3" selected>3 leads</option>
+                <option value="5">5 leads</option>
+                <option value="10">10 leads</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="runLiveBtn" ${rem <= 0 ? "disabled" : ""}>Pull real leads</button>
+            <span id="liveMsg" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <strong style="font-size:15px;">Manual Lead Entry</strong>
+            <form id="manualAddForm" style="display:grid;gap:10px;margin-top:12px;">
+              <input id="mComp" required placeholder="Company name *" />
+              <div class="grid-2" style="gap:10px;">
+                <input id="mUrl" placeholder="Website URL" />
+                <input id="mEmail" placeholder="Email" />
+                <input id="mPhone" placeholder="Phone / WhatsApp" />
+                <input id="mContact" placeholder="Contact name" />
+              </div>
+              <button type="submit" class="btn btn-secondary" ${rem <= 0 ? "disabled" : ""}>Save manual lead (1 credit)</button>
+              <div id="mMsg" style="font-size:12px;"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <strong style="font-size:15px;">CSV Import</strong>
+            <p style="font-size:12px;color:var(--muted);margin:4px 0 10px;">Format: Company,Website,Email,Phone,Location</p>
+            <textarea id="csvBox" rows="5" placeholder="Acme Clinic,https://example.com,hi@example.com,+919811000000,Delhi"></textarea>
+            <button class="btn btn-secondary" id="importCsvBtn" style="margin-top:10px;" ${rem <= 0 ? "disabled" : ""}>Import CSV rows</button>
+            <div id="csvMsg" style="font-size:12px;margin-top:6px;"></div>
+          </div>
+        </div>
+      `;
+
+      main.querySelector("#runLiveBtn").onclick = async () => {
+        const btn = main.querySelector("#runLiveBtn");
+        const msg = main.querySelector("#liveMsg");
+        const src = main.querySelector("#dSource").value;
+        const cat = main.querySelector("#dCat").value;
+        const mode = main.querySelector("#dMode").value;
+        const q = main.querySelector("#dQuery").value.trim() || "saas";
+        const loc = main.querySelector("#dLoc").value.trim() || "New Delhi";
+        const limit = Number(main.querySelector("#dLimit").value) || 3;
+
+        btn.disabled = true;
+        msg.textContent = "Fetching live data...";
+        try {
+          let found = [];
+          if (src === "hackernews") {
+            const r = await fetch(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=show_hn&hitsPerPage=${limit}`);
+            if (!r.ok) throw new Error("Hacker News API error " + r.status);
+            const d = await r.json();
+            found = (d.hits || []).map((h) => ({
+              company: (h.title || "HN Launch").replace(/^Show HN:\s*/i, "").split(/\s[–—-]\s|:\s/)[0].trim().slice(0, 80),
+              url: h.url || "",
+              contact: h.author || "",
+              email: "",
+              phone: "",
+              location: "Global",
+              source: "Hacker News",
+              signals: ["Show HN launch", `${h.points || 0} pts`],
+            }));
+          } else if (src === "yc_oss") {
+            const r = await fetch("https://yc-oss.github.io/api/companies/hiring.json");
+            if (!r.ok) throw new Error("YC Index error " + r.status);
+            const list = await r.json();
+            found = list.filter((c) => `${c.name} ${c.one_liner || ""}`.toLowerCase().includes(q.toLowerCase())).slice(0, limit).map((c) => ({
+              company: c.name,
+              url: c.website || "",
+              contact: "",
+              email: "",
+              phone: "",
+              location: c.all_locations || "USA",
+              source: "YC Index",
+              signals: [c.batch ? `YC ${c.batch}` : "YC backed", "Actively hiring"],
+            }));
+          } else if (src === "github") {
+            const r = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=${limit}`);
+            if (!r.ok) throw new Error("GitHub API error " + r.status);
+            const d = await r.json();
+            found = (d.items || []).map((repo) => ({
+              company: repo.owner?.login || repo.name,
+              url: repo.homepage && /^https?:\/\//i.test(repo.homepage) ? repo.homepage : repo.html_url,
+              contact: repo.owner?.login || "",
+              email: "",
+              phone: "",
+              location: "Global",
+              source: "GitHub",
+              signals: [`${repo.stargazers_count} stars`, repo.language || "Open Source"],
+            }));
+          } else {
+            const ql = `[out:json][timeout:10];area["name"="${loc}"]->.a;(node["amenity"~"dentist|clinic|restaurant|cafe"](area.a););out tags ${limit * 2};`;
+            const r = await fetch("https://overpass-api.de/api/interpreter", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: "data=" + encodeURIComponent(ql),
+            });
+            if (!r.ok) throw new Error("OpenStreetMap error " + r.status);
+            const d = await r.json();
+            found = (d.elements || []).filter((e) => e.tags && e.tags.name).slice(0, limit).map((e) => ({
+              company: e.tags.name,
+              url: e.tags.website || e.tags["contact:website"] || "",
+              contact: "",
+              email: e.tags.email || e.tags["contact:email"] || "",
+              phone: e.tags.phone || e.tags["contact:phone"] || "",
+              location: loc,
+              source: "OpenStreetMap",
+              signals: [e.tags.amenity || "Local business"],
+            }));
           }
 
-          item.appendChild(left);
-          item.appendChild(right);
-          out.appendChild(item);
-        });
-      } catch (err) {
-        status.textContent = `Could not reach Hacker News API: ${err.message}`;
-      }
-    });
-  </script>
+          const freshStore = loadStore();
+          const freshUser = freshStore.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+          let added = 0;
+          for (const f of found) {
+            if (remainingLeads(freshUser) <= 0) break;
+            if (freshStore.leads.some((l) => l.userId === freshUser.id && l.company.toLowerCase() === f.company.toLowerCase())) continue;
+            const lead = {
+              id: uid("ld"),
+              userId: freshUser.id,
+              company: f.company,
+              url: safeUrl(f.url),
+              contact: f.contact,
+              email: f.email,
+              phone: f.phone,
+              location: f.location,
+              category: cat,
+              mode,
+              stage: mode === "semi_auto" ? "pending_approval" : mode === "auto" ? "qualified" : "discovered",
+              source: f.source,
+              signals: f.signals,
+              score: scoreCandidate({ ...f, category: cat }, freshUser.profile),
+              draft: "",
+              createdAt: new Date().toISOString(),
+            };
+            lead.draft = makeDraft(lead, freshUser.profile);
+            consumeCredit(freshStore, freshUser, 1, `Live lead (${f.source}): ${f.company}`);
+            freshStore.leads.unshift(lead);
+            added++;
+          }
+          saveStore(freshStore);
+          updateSidebar(freshUser);
+          renderAppTab("discover");
+          const updatedMsg = document.getElementById("liveMsg");
+          if (updatedMsg) updatedMsg.textContent = `Saved ${added} real lead(s) from ${src}. ${remainingLeads(freshUser)} credit(s) left.`;
+        } catch (err) {
+          msg.textContent = `Error: ${err.message}`;
+          btn.disabled = false;
+        }
+      };
+
+      main.querySelector("#manualAddForm").onsubmit = (e) => {
+        e.preventDefault();
+        const freshStore = loadStore();
+        const freshUser = freshStore.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+        if (remainingLeads(freshUser) <= 0) return;
+        const comp = main.querySelector("#mComp").value.trim();
+        const lead = {
+          id: uid("ld"),
+          userId: freshUser.id,
+          company: comp,
+          url: safeUrl(main.querySelector("#mUrl").value),
+          contact: main.querySelector("#mContact").value.trim(),
+          email: main.querySelector("#mEmail").value.trim(),
+          phone: main.querySelector("#mPhone").value.trim(),
+          location: freshUser.profile?.location || "",
+          category: freshUser.profile?.category || "local_smb",
+          mode: "manual",
+          stage: "discovered",
+          source: "Manual",
+          signals: ["Manual entry"],
+          score: scoreCandidate({ url: main.querySelector("#mUrl").value, email: main.querySelector("#mEmail").value, phone: main.querySelector("#mPhone").value, signals: [] }, freshUser.profile),
+          draft: "",
+          createdAt: new Date().toISOString(),
+        };
+        lead.draft = makeDraft(lead, freshUser.profile);
+        consumeCredit(freshStore, freshUser, 1, `Manual lead: ${comp}`);
+        freshStore.leads.unshift(lead);
+        saveStore(freshStore);
+        updateSidebar(freshUser);
+        renderAppTab("discover");
+        document.getElementById("mMsg").textContent = `Saved "${comp}".`;
+      };
+
+      main.querySelector("#importCsvBtn").onclick = () => {
+        const lines = main.querySelector("#csvBox").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const freshStore = loadStore();
+        const freshUser = freshStore.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+        let added = 0;
+        for (const line of lines) {
+          if (remainingLeads(freshUser) <= 0) break;
+          const [company, url, email, phone, location] = line.split(",").map((p) => (p || "").trim());
+          if (!company || /^company$/i.test(company)) continue;
+          const lead = {
+            id: uid("ld"),
+            userId: freshUser.id,
+            company,
+            url: safeUrl(url),
+            contact: "",
+            email: email || "",
+            phone: phone || "",
+            location: location || freshUser.profile?.location || "",
+            category: freshUser.profile?.category || "local_smb",
+            mode: freshUser.profile?.mode || "semi_auto",
+            stage: "pending_approval",
+            source: "CSV",
+            signals: ["CSV import"],
+            score: scoreCandidate({ url, email, phone, signals: [] }, freshUser.profile),
+            draft: "",
+            createdAt: new Date().toISOString(),
+          };
+          lead.draft = makeDraft(lead, freshUser.profile);
+          consumeCredit(freshStore, freshUser, 1, `CSV import: ${company}`);
+          freshStore.leads.unshift(lead);
+          added++;
+        }
+        saveStore(freshStore);
+        updateSidebar(freshUser);
+        renderAppTab("discover");
+        document.getElementById("csvMsg").textContent = `Imported ${added} lead(s).`;
+      };
+    } else if (tab === "leads") {
+      main.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <h1 style="font-size:23px;margin:0;letter-spacing:-0.02em;">Leads (${myLeads.length})</h1>
+            <p style="font-size:13px;color:var(--muted);margin:3px 0 0;">Search, manage mode, copy outreach scripts, or export CSV.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" id="expCsvBtn" ${myLeads.length === 0 ? "disabled" : ""}>Export CSV</button>
+            <button class="btn btn-primary btn-sm" data-tab-jump="discover">Add leads</button>
+          </div>
+        </div>
+        ${myLeads.length === 0 ? `
+          <div class="card" style="text-align:center;padding:42px;">
+            <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">No leads saved yet.</p>
+            <button class="btn btn-primary" data-tab-jump="discover">Find your first real leads</button>
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Company</th><th>Category</th><th>Mode</th><th>Score</th><th>Stage</th><th>Source</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${myLeads.map((l) => `
+                  <tr>
+                    <td>
+                      <div style="font-weight:500;">${esc(l.company)}</div>
+                      <div class="mono" style="font-size:11px;color:var(--muted);">${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noreferrer" style="color:var(--cobalt);text-decoration:none;">${esc(l.url)}</a>` : esc(l.email || l.location || "-")}</div>
+                    </td>
+                    <td><span class="badge">${esc(catShort(l.category))}</span></td>
+                    <td><span class="badge mono">${esc(l.mode)}</span></td>
+                    <td class="mono tabular" style="font-weight:600;">${l.score}</td>
+                    <td><span class="badge ${l.stage === "approved" ? "badge-emerald" : l.stage === "pending_approval" ? "badge-amber" : ""}">${esc(l.stage.replace("_", " "))}</span></td>
+                    <td class="mono" style="font-size:11px;color:var(--muted);">${esc(l.source)}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-secondary btn-sm" data-copy-id="${l.id}">Copy pitch</button>
+                      <button class="btn btn-danger btn-sm" data-del-id="${l.id}">Delete</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `}
+      `;
+      const expBtn = main.querySelector("#expCsvBtn");
+      if (expBtn) expBtn.onclick = () => {
+        const hdr = "company,url,contact,email,phone,category,mode,stage,score,source";
+        const rows = myLeads.map((l) => [l.company, l.url, l.contact, l.email, l.phone, l.category, l.mode, l.stage, l.score, l.source].map(csvCell).join(","));
+        const blob = new Blob([[hdr, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "leadforge-leads.csv";
+        a.click();
+      };
+      main.querySelectorAll("[data-copy-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const ld = myLeads.find((x) => x.id === btn.dataset.copyId);
+          if (ld) {
+            navigator.clipboard.writeText(ld.draft || makeDraft(ld, u.profile));
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy pitch"; }, 1200);
+          }
+        };
+      });
+      main.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const s = loadStore();
+          s.leads = s.leads.filter((x) => x.id !== btn.dataset.delId);
+          saveStore(s);
+          routeApp();
+        };
+      });
+    } else if (tab === "queue") {
+      const pending = myLeads.filter((l) => l.stage === "pending_approval");
+      main.innerHTML = `
+        <div style="margin-bottom:18px;">
+          <h1 style="font-size:23px;margin:0;letter-spacing:-0.02em;">Approval Queue (${pending.length})</h1>
+          <p style="font-size:13px;color:var(--muted);margin:3px 0 0;">Review and approve Semi-Auto outreach drafts before moving forward.</p>
+        </div>
+        ${pending.length === 0 ? `
+          <div class="card" style="text-align:center;padding:42px;">
+            <p style="font-size:13px;color:var(--muted);margin:0;">Queue is clear. New Semi-Auto leads appear here for review.</p>
+          </div>
+        ` : `<div style="display:grid;gap:14px;">${pending.map((l) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+              <div>
+                <strong style="font-size:15px;">${esc(l.company)}</strong>
+                <div class="mono" style="font-size:11px;color:var(--muted);">${esc(l.source)} &middot; Score ${l.score} &middot; ${esc(catShort(l.category))}</div>
+              </div>
+              <span class="badge badge-amber">Pending review</span>
+            </div>
+            <textarea rows="4" data-draft-id="${l.id}" style="margin-bottom:10px;">${esc(l.draft || makeDraft(l, u.profile))}</textarea>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" data-approve-id="${l.id}">Approve &amp; mark ready</button>
+              <button class="btn btn-danger btn-sm" data-reject-id="${l.id}">Reject</button>
+            </div>
+          </div>
+        `).join("")}</div>`}
+      `;
+      main.querySelectorAll("[data-approve-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const s = loadStore();
+          const ld = s.leads.find((x) => x.id === btn.dataset.approveId);
+          const ta = main.querySelector(`[data-draft-id="${btn.dataset.approveId}"]`);
+          if (ld) { ld.stage = "approved"; if (ta) ld.draft = ta.value; saveStore(s); routeApp(); }
+        };
+      });
+      main.querySelectorAll("[data-reject-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const s = loadStore();
+          const ld = s.leads.find((x) => x.id === btn.dataset.rejectId);
+          if (ld) { ld.stage = "rejected"; saveStore(s); routeApp(); }
+        };
+      });
+    } else if (tab === "brief") {
+      startOnboarding(u);
+    } else if (tab === "billing") {
+      const myUsage = st.usage.filter((ev) => ev.userId === u.id);
+      main.innerHTML = `
+        <div style="margin-bottom:20px;">
+          <h1 style="font-size:23px;margin:0;letter-spacing:-0.02em;">Plan &amp; Billing</h1>
+          <p style="font-size:13px;color:var(--muted);margin:3px 0 0;">Current plan: <strong style="text-transform:uppercase;">${esc(u.planSlug)}</strong> &middot; <span class="mono">${rem} / ${u.quotaLimit}</span> leads remaining.</p>
+        </div>
+        <div class="grid-3" style="margin-bottom:22px;">
+          ${PLANS.map((p) => {
+            const active = u.planSlug === p.slug;
+            return `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;${p.highlighted ? "border-color:var(--ink);" : ""}">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:15px;">${esc(p.name)}</strong>
+                    ${active ? `<span class="badge badge-dark">Active</span>` : ""}
+                  </div>
+                  <div class="price-val mono tabular" style="margin-top:8px;">$${p.price} <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
+                  <p style="font-size:12px;color:var(--secondary);margin:4px 0 0;">${esc(p.tagline)}</p>
+                  <ul class="clean">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+                </div>
+                <button class="btn ${active ? "btn-secondary" : "btn-primary"}" ${active ? "disabled" : ""} data-plan="${p.slug}" style="width:100%;">
+                  ${active ? "Current plan" : `Switch to ${p.name}`}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;">Credit Usage Ledger</div>
+          ${myUsage.map((ev) => `
+            <div style="padding:10px 18px;border-bottom:1px solid #F1F0EC;display:flex;justify-content:space-between;gap:12px;font-size:12px;">
+              <div><span class="mono" style="color:var(--muted);text-transform:uppercase;margin-right:8px;">${esc(ev.type)}</span>${esc(ev.note)}</div>
+              <div class="mono tabular" style="white-space:nowrap;">
+                <span style="color:${ev.delta >= 0 ? "var(--emerald)" : "var(--secondary)"};margin-right:12px;">${ev.delta >= 0 ? "+" + ev.delta : ev.delta}</span>
+                <span style="color:var(--muted);">bal ${ev.balance}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      main.querySelectorAll("[data-plan]").forEach((btn) => {
+        btn.onclick = () => {
+          const plan = PLANS.find((p) => p.slug === btn.dataset.plan);
+          if (!plan) return;
+          const s = loadStore();
+          const usr = s.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+          usr.planSlug = plan.slug;
+          usr.quotaLimit = plan.limit;
+          if (plan.slug !== "free") usr.leadsUsed = 0;
+          s.usage.unshift({
+            id: uid("usg"),
+            userId: usr.id,
+            type: "plan_change",
+            delta: plan.limit,
+            balance: remainingLeads(usr),
+            note: `Switched to ${plan.name} plan (${plan.limit} leads)`,
+            at: new Date().toISOString(),
+          });
+          saveStore(s);
+          routeApp();
+        };
+      });
+    }
+  }
+
+  /* ==================== BOOT ==================== */
+  routeApp();
+})();
+</script>
 </body>
 </html>
