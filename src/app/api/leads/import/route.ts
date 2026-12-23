@@ -6,10 +6,12 @@ import { consumeLeadQuota, getUserRemainingLeads, requireApiUser } from "@/lib/a
 import { inferCategoryFromNiche } from "@/lib/categories";
 import { ensureSeeded } from "@/lib/db/seed";
 import { insertCandidateLead } from "@/lib/engine/orchestrator";
+import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 import type { AutomationMode, CategorySlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+const MAX_CSV_BYTES = 1_000_000;
 const SAMPLE_DOSSIER_PATH = "C:\\Users\\PC\\.gemini\\antigravity\\scratch\\shunya-leads\\leads_48_high_ticket.csv";
 
 function pick(row: Record<string, string>, keys: string[]): string | null {
@@ -25,6 +27,9 @@ export async function POST(req: NextRequest) {
   ensureSeeded();
   const { user, error } = await requireApiUser();
   if (error) return error;
+
+  const limited = enforceRouteRateLimit(req, "csv_import", 15, 60 * 60_000, user.id);
+  if (limited) return limited;
 
   if (getUserRemainingLeads(user.id) <= 0) {
     return NextResponse.json(
@@ -44,11 +49,26 @@ export async function POST(req: NextRequest) {
 
     let csvText = body.csvText || "";
     if (body.useSampleDossier) {
+      const localSampleAllowed =
+        process.env.ENABLE_LOCAL_SAMPLE_IMPORT === "true" || process.env.NODE_ENV !== "production";
+      if (!localSampleAllowed) {
+        return NextResponse.json(
+          { error: "Local sample file import is disabled in production." },
+          { status: 403 }
+        );
+      }
       const resolved = path.resolve(SAMPLE_DOSSIER_PATH);
       if (!fs.existsSync(resolved)) {
         return NextResponse.json({ error: "Sample dossier CSV not found on disk." }, { status: 404 });
       }
       csvText = fs.readFileSync(resolved, "utf8");
+    }
+
+    if (Buffer.byteLength(csvText, "utf8") > MAX_CSV_BYTES) {
+      return NextResponse.json(
+        { error: "CSV payload exceeds 1 MB upload limit." },
+        { status: 413 }
+      );
     }
 
     if (!csvText.trim()) {

@@ -4,6 +4,7 @@ import { consumeLeadQuota, getUserRemainingLeads, requireApiUser } from "@/lib/a
 import { AVAILABLE_CONNECTORS, type ConnectorId, runConnectorDiscovery } from "@/lib/connectors";
 import { ensureSeeded } from "@/lib/db/seed";
 import { enqueueJob, insertCandidateLead } from "@/lib/engine/orchestrator";
+import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 import type { CategorySlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,10 @@ export async function POST(req: NextRequest) {
   ensureSeeded();
   const { user, error } = await requireApiUser();
   if (error) return error;
+
+  const maxPerHour = Number(process.env.GLOBAL_MAX_DISCOVER_PER_HOUR || "60");
+  const limited = enforceRouteRateLimit(req, "discover", maxPerHour, 60 * 60_000, user.id);
+  if (limited) return limited;
 
   const parsed = DiscoverSchema.safeParse(await req.json());
   if (!parsed.success) {

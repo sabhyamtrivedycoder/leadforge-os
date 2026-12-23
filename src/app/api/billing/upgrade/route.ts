@@ -17,6 +17,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid plan selection." }, { status: 400 });
   }
 
+  const sandboxAllowed =
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_SANDBOX_BILLING === "true";
+  if (!sandboxAllowed && !process.env.STRIPE_SECRET_KEY) {
+    return NextResponse.json(
+      { error: "Paid billing is not enabled in production without Stripe configured." },
+      { status: 403 }
+    );
+  }
+
   // Honest sandbox billing switch when Stripe keys are not configured
   const updated = changeUserPlan(user.id, parsed.data.planSlug);
   return NextResponse.json({

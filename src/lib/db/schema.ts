@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   plan_slug TEXT NOT NULL DEFAULT 'free' REFERENCES plans(slug),
   lead_quota_limit INTEGER NOT NULL DEFAULT 10,
   leads_used INTEGER NOT NULL DEFAULT 0,

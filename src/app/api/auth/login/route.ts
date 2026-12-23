@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookie, authenticateUser, createSessionToken } from "@/lib/auth";
+import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,9 @@ const LoginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRouteRateLimit(req, "auth_login", 10, 15 * 60_000);
+  if (limited) return limited;
+
   const parsed = LoginSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });

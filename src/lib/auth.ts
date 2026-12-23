@@ -13,6 +13,7 @@ export interface SafeUser {
   id: string;
   email: string;
   name: string;
+  role: "user" | "admin";
   plan_slug: "free" | "starter" | "pro";
   lead_quota_limit: number;
   leads_used: number;
@@ -26,6 +27,7 @@ interface RawUserRow {
   email: string;
   name: string;
   password_hash: string;
+  role?: string;
   plan_slug: string;
   lead_quota_limit: number;
   leads_used: number;
@@ -64,6 +66,7 @@ function toSafeUser(row: RawUserRow): SafeUser {
     id: row.id,
     email: row.email,
     name: row.name,
+    role: row.role === "admin" ? "admin" : "user",
     plan_slug: (row.plan_slug as SafeUser["plan_slug"]) || "free",
     lead_quota_limit: limit,
     leads_used: used,
@@ -89,13 +92,15 @@ export function createUserAccount(input: {
   const id = createId("usr");
   const now = new Date().toISOString();
   const passwordHash = hashPassword(input.password);
+  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const role: "admin" | "user" = adminEmail && normalizedEmail === adminEmail ? "admin" : "user";
 
   execute(
     `INSERT INTO users (
-       id, email, name, password_hash, plan_slug, lead_quota_limit, leads_used,
+       id, email, name, password_hash, role, plan_slug, lead_quota_limit, leads_used,
        onboarding_completed, billing_mode, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'sandbox', ?, ?)`,
-    [id, normalizedEmail, input.name.trim(), passwordHash, freePlan.slug, freePlan.leadLimit, now, now]
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 'sandbox', ?, ?)`,
+    [id, normalizedEmail, input.name.trim(), passwordHash, role, freePlan.slug, freePlan.leadLimit, now, now]
   );
 
   // Grant 10 free leads transparently in usage_events ledger
@@ -186,6 +191,20 @@ export async function requireApiUser(): Promise<
     };
   }
   return { user, error: null };
+}
+
+export async function requireAdminApiUser(): Promise<
+  { user: SafeUser; error: null } | { user: null; error: NextResponse }
+> {
+  const auth = await requireApiUser();
+  if (auth.error) return auth;
+  if (auth.user.role !== "admin") {
+    return {
+      user: null,
+      error: NextResponse.json({ error: "Forbidden: admin privileges required." }, { status: 403 }),
+    };
+  }
+  return auth;
 }
 
 export function attachSessionCookie(res: NextResponse, token: string, expiresAt: string): void {

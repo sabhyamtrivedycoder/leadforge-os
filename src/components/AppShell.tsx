@@ -10,6 +10,7 @@ import {
   CreditCard,
   Kanban,
   LayoutDashboard,
+  Lock,
   LogOut,
   ShieldCheck,
   Sliders,
@@ -21,6 +22,7 @@ interface AuthUser {
   id: string;
   email: string;
   name: string;
+  role?: "user" | "admin";
   plan_slug: "free" | "starter" | "pro";
   lead_quota_limit: number;
   leads_used: number;
@@ -233,6 +235,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            {user.role === "admin" && (
+              <Link
+                href="/admin"
+                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
+                  pathname.startsWith("/admin")
+                    ? "bg-[#F2F2F0] text-[#18181B]"
+                    : "text-[#52525B] hover:bg-[#F8F8F7] hover:text-[#18181B]"
+                }`}
+              >
+                <Lock className="w-4 h-4 shrink-0 opacity-80" strokeWidth={1.75} />
+                <span>Admin Security</span>
+              </Link>
+            )}
           </nav>
         </div>
 

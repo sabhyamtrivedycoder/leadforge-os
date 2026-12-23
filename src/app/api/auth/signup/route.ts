@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookie, createSessionToken, createUserAccount } from "@/lib/auth";
+import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,9 @@ const SignupSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRouteRateLimit(req, "auth_signup", 5, 60 * 60_000);
+  if (limited) return limited;
+
   try {
     const parsed = SignupSchema.safeParse(await req.json());
     if (!parsed.success) {
