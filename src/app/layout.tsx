@@ -16,15 +16,15 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LeadForge OS | Multi-Mode Lead Generation Platform",
+  title: "LeadForge — Focused Lead Discovery & Outreach Workspace",
   description:
-    "Lead generation and intelligence operating system spanning 10 industry categories and Manual, Semi-Automatic (HITL), and Fully Automatic (Autopilot) workflows.",
+    "Honest, multi-category lead generation across Manual, Semi-Auto, and Automated workflows. Start with 10 free leads after login.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans bg-[#F7F7F5] text-[#141413]">
+      <body className="font-sans bg-[#F8F8F7] text-[#18181B]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

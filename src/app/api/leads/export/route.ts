@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiUser } from "@/lib/auth";
 import { queryAll } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { neutralizeCsvCell } from "@/lib/security/sanitize";
@@ -8,12 +9,15 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const format = req.nextUrl.searchParams.get("format") || "csv";
   const mode = req.nextUrl.searchParams.get("mode") || "";
   const category = req.nextUrl.searchParams.get("category") || "";
 
-  const where: string[] = ["suppressed = 0", "duplicate_of IS NULL"];
-  const params: string[] = [];
+  const where: string[] = ["user_id = ?", "suppressed = 0", "duplicate_of IS NULL"];
+  const params: string[] = [user.id];
   if (mode) {
     where.push("mode = ?");
     params.push(mode);

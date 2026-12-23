@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiUser } from "@/lib/auth";
 import { queryAll, queryOne } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 
@@ -6,6 +7,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const status = req.nextUrl.searchParams.get("status") || "pending";
   const items = queryAll<{ lead_id: string; [key: string]: unknown }>(
     `SELECT q.*, l.company_name, l.canonical_domain, l.contact_name, l.contact_role,
@@ -13,9 +17,9 @@ export async function GET(req: NextRequest) {
             l.composite_score, l.fit_score, l.gap_score, l.intent_score, l.mode, l.provenance
      FROM approval_queue q
      JOIN leads l ON l.id = q.lead_id
-     WHERE q.status = ?
+     WHERE l.user_id = ? AND q.status = ?
      ORDER BY l.composite_score DESC, q.created_at DESC`,
-    [status]
+    [user.id, status]
   );
 
   const enriched = items.map((item) => {

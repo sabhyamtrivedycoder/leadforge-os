@@ -107,7 +107,7 @@ export default function LeadsPage() {
             <button onClick={() => bulkUpdate({ mode: "semi_auto" })} className="px-2.5 py-1 rounded bg-[#FEF3C7] text-[#92400E] cursor-pointer">
               Set HITL
             </button>
-            <button onClick={() => bulkUpdate({ mode: "auto" })} className="px-2.5 py-1 rounded bg-[#D9F99D] text-[#141413] cursor-pointer">
+            <button onClick={() => bulkUpdate({ mode: "auto" })} className="px-2.5 py-1 rounded bg-white text-[#18181B] cursor-pointer">
               Set Autopilot
             </button>
             <button onClick={() => bulkUpdate({ stage: "qualified" })} className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 cursor-pointer">

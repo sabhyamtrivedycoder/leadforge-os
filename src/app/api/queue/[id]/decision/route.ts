@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { requireApiUser } from "@/lib/auth";
 import { execute, getSetting, queryOne } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { dispatchGuardedMessage } from "@/lib/engine/orchestrator";
@@ -22,8 +23,16 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const { id } = await context.params;
-  const item = queryOne<ApprovalQueueRecord>("SELECT * FROM approval_queue WHERE id = ?", [id]);
+  const item = queryOne<ApprovalQueueRecord>(
+    `SELECT q.* FROM approval_queue q
+     JOIN leads l ON l.id = q.lead_id
+     WHERE q.id = ? AND l.user_id = ?`,
+    [id, user.id]
+  );
   if (!item) {
     return NextResponse.json({ error: "Queue item not found" }, { status: 404 });
   }

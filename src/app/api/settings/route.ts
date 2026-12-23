@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiUser } from "@/lib/auth";
 import { getSetting, setSetting } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { maskSecret } from "@/lib/security/crypto";
@@ -25,6 +26,9 @@ const SECRET_KEYS = [
 
 export async function GET() {
   ensureSeeded();
+  const { error } = await requireApiUser();
+  if (error) return error;
+
   const settings: Record<string, string> = {};
   for (const k of PUBLIC_KEYS) settings[k] = getSetting(k, "");
   for (const k of SECRET_KEYS) settings[k] = maskSecret(getSetting(k, ""));
@@ -33,6 +37,9 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   ensureSeeded();
+  const { error } = await requireApiUser();
+  if (error) return error;
+
   const body = (await req.json()) as Record<string, string | boolean>;
   for (const k of PUBLIC_KEYS) {
     if (body[k] !== undefined) setSetting(k, String(body[k]));

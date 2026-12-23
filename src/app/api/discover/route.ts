@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { consumeLeadQuota, getUserRemainingLeads, requireApiUser } from "@/lib/auth";
 import { AVAILABLE_CONNECTORS, type ConnectorId, runConnectorDiscovery } from "@/lib/connectors";
 import { ensureSeeded } from "@/lib/db/seed";
 import { enqueueJob, insertCandidateLead } from "@/lib/engine/orchestrator";
@@ -12,7 +13,7 @@ const DiscoverSchema = z.object({
   category: z.string(),
   query: z.string().min(1).max(80),
   location: z.string().max(80).optional(),
-  limit: z.number().min(1).max(20).default(8),
+  limit: z.number().min(1).max(20).default(5),
   mode: z.enum(["manual", "semi_auto", "auto"]).default("semi_auto"),
   saveResults: z.boolean().default(true),
   autoEnqueue: z.boolean().default(true),
@@ -25,17 +26,33 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const parsed = DiscoverSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid discovery request", details: parsed.error.flatten() }, { status: 400 });
   }
   const d = parsed.data;
 
+  const remainingBefore = getUserRemainingLeads(user.id);
+  if (d.saveResults && remainingBefore <= 0) {
+    return NextResponse.json(
+      {
+        error: `No lead credits remaining (${user.leads_used}/${user.lead_quota_limit}). Upgrade on /pricing to discover more leads.`,
+        code: "QUOTA_EXCEEDED",
+      },
+      { status: 402 }
+    );
+  }
+
+  const effectiveLimit = d.saveResults ? Math.min(d.limit, remainingBefore) : d.limit;
+
   const result = await runConnectorDiscovery(d.connector as ConnectorId, {
     category: d.category as CategorySlug,
     query: d.query,
     location: d.location,
-    limit: d.limit,
+    limit: effectiveLimit,
   });
 
   if (result.error && result.candidates.length === 0) {
@@ -44,17 +61,24 @@ export async function POST(req: NextRequest) {
 
   let insertedCount = 0;
   let duplicateCount = 0;
+  let quotaStopped = false;
   const savedIds: string[] = [];
 
   if (d.saveResults) {
     for (const cand of result.candidates) {
+      if (getUserRemainingLeads(user.id) <= 0) {
+        quotaStopped = true;
+        break;
+      }
       const inserted = insertCandidateLead(cand, {
+        userId: user.id,
         mode: d.mode,
         provenance: "live_api",
         campaignId: d.campaignId || null,
         skipDuplicates: true,
       });
       if (inserted.lead) {
+        consumeLeadQuota(user.id, 1, `Live discovery (${result.connector}): ${cand.company_name}`, inserted.lead.id);
         insertedCount++;
         savedIds.push(inserted.lead.id);
         if (d.autoEnqueue && d.mode !== "manual") {
@@ -77,6 +101,8 @@ export async function POST(req: NextRequest) {
     foundCount: result.candidates.length,
     insertedCount,
     duplicateCount,
+    quotaStopped,
+    remainingLeads: getUserRemainingLeads(user.id),
     savedIds,
     warning: result.warning,
     candidates: result.candidates,

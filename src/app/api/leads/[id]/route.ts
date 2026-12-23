@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { requireApiUser } from "@/lib/auth";
 import { execute, getSetting, queryAll, queryOne } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { generateGroundedDraft } from "@/lib/engine/personalizer";
@@ -24,8 +25,11 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const { id } = await context.params;
-  const lead = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ?", [id]);
+  const lead = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ? AND user_id = ?", [id, user.id]);
   if (!lead) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   }
@@ -39,9 +43,9 @@ export async function GET(
     [id]
   );
 
-  const senderName = getSetting("sender_name", "Sabhyam Trivedy");
-  const senderOrg = getSetting("sender_org", "LeadForge Studio");
-  const physicalAddress = getSetting("physical_address", "Sector 50, Gurugram, Haryana, India");
+  const senderName = getSetting("sender_name", user.name);
+  const senderOrg = getSetting("sender_org", "LeadForge");
+  const physicalAddress = getSetting("physical_address", "");
 
   const drafts = {
     email: generateGroundedDraft({ lead, audit: audits[0], channel: "email", senderName, senderOrg, physicalAddress }),
@@ -57,8 +61,11 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const { id } = await context.params;
-  const existing = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ?", [id]);
+  const existing = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ? AND user_id = ?", [id, user.id]);
   if (!existing) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   }
@@ -78,10 +85,10 @@ export async function PATCH(
   }
   fields.push("updated_at = ?");
   params.push(new Date().toISOString());
-  params.push(id);
+  params.push(id, user.id);
 
-  execute(`UPDATE leads SET ${fields.join(", ")} WHERE id = ?`, params);
-  const updated = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ?", [id]);
+  execute(`UPDATE leads SET ${fields.join(", ")} WHERE id = ? AND user_id = ?`, params);
+  const updated = queryOne<LeadRecord>("SELECT * FROM leads WHERE id = ? AND user_id = ?", [id, user.id]);
   return NextResponse.json({ lead: updated });
 }
 
@@ -90,8 +97,11 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const { id } = await context.params;
-  const res = execute("DELETE FROM leads WHERE id = ?", [id]);
+  const res = execute("DELETE FROM leads WHERE id = ? AND user_id = ?", [id, user.id]);
   if (Number(res.changes) === 0) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { consumeLeadQuota, requireApiUser } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { enqueueJob, insertCandidateLead } from "@/lib/engine/orchestrator";
@@ -27,6 +28,9 @@ const CreateLeadSchema = z.object({
 
 export async function GET(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const sp = req.nextUrl.searchParams;
   const search = (sp.get("search") || "").trim();
   const category = (sp.get("category") || "").trim();
@@ -35,11 +39,10 @@ export async function GET(req: NextRequest) {
   const priority = (sp.get("priority") || "").trim();
   const emailStatus = (sp.get("email_status") || "").trim();
   const provenance = (sp.get("provenance") || "").trim();
-  const minScore = Number(sp.get("min_score") || "0");
   const sortBy = sp.get("sort") || "composite_score";
 
-  const where: string[] = [];
-  const params: Array<string | number> = [];
+  const where: string[] = ["user_id = ?"];
+  const params: Array<string | number> = [user.id];
 
   if (search) {
     where.push("(company_name LIKE ? OR canonical_domain LIKE ? OR contact_name LIKE ? OR email LIKE ? OR sub_niche LIKE ? OR location LIKE ?)");
@@ -70,10 +73,6 @@ export async function GET(req: NextRequest) {
     where.push("provenance = ?");
     params.push(provenance);
   }
-  if (minScore > 0) {
-    where.push("composite_score >= ?");
-    params.push(minScore);
-  }
 
   const allowedSorts: Record<string, string> = {
     composite_score: "composite_score DESC",
@@ -84,14 +83,12 @@ export async function GET(req: NextRequest) {
     company_name: "company_name ASC",
   };
   const orderClause = allowedSorts[sortBy] || "composite_score DESC";
-  const whereClause = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
 
   const leads = queryAll<LeadRecord>(
-    `SELECT * FROM leads ${whereClause} ORDER BY ${orderClause} LIMIT 300`,
+    `SELECT * FROM leads WHERE ${where.join(" AND ")} ORDER BY ${orderClause} LIMIT 300`,
     params
   );
 
-  // Attach latest audit snapshot per lead
   const enriched = leads.map((l) => {
     const audit = queryOne(
       "SELECT http_status, ttfb_ms, html_kb, tech_stack, ssl_error, mx_valid, spf_present, spf_lookup_count, dmarc_policy, flaws_json FROM lead_audits WHERE lead_id = ? ORDER BY audited_at DESC LIMIT 1",
@@ -100,18 +97,40 @@ export async function GET(req: NextRequest) {
     return { ...l, latest_audit: audit || null };
   });
 
-  return NextResponse.json({ leads: enriched, total: enriched.length });
+  return NextResponse.json({
+    leads: enriched,
+    total: enriched.length,
+    quota: {
+      plan: user.plan_slug,
+      limit: user.lead_quota_limit,
+      used: user.leads_used,
+      remaining: user.leads_remaining,
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   try {
-    const raw = await req.json();
-    const parsed = CreateLeadSchema.safeParse(raw);
+    const parsed = CreateLeadSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid lead input", details: parsed.error.flatten() }, { status: 400 });
     }
     const d = parsed.data;
+
+    // Enforce plan quota strictly server-side
+    if (user.leads_remaining < 1) {
+      return NextResponse.json(
+        {
+          error: `Lead quota reached (${user.leads_used}/${user.lead_quota_limit} used). Upgrade your plan on /pricing to add more leads.`,
+          code: "QUOTA_EXCEEDED",
+        },
+        { status: 402 }
+      );
+    }
 
     const inserted = insertCandidateLead(
       {
@@ -131,6 +150,7 @@ export async function POST(req: NextRequest) {
         signals: [],
       },
       {
+        userId: user.id,
         mode: d.mode,
         provenance: "manual",
         campaignId: d.campaign_id || null,
@@ -145,6 +165,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const quotaRes = consumeLeadQuota(user.id, 1, `Manual lead: ${d.company_name}`, inserted.lead.id);
+
     if (d.auto_enqueue || d.mode !== "manual") {
       enqueueJob({
         campaignId: d.campaign_id || null,
@@ -155,7 +177,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { lead: inserted.lead, duplicateOf: inserted.duplicateOf, duplicateReason: inserted.duplicateReason },
+      { lead: inserted.lead, remaining: quotaRes.remaining },
       { status: 201 }
     );
   } catch (err) {
@@ -165,6 +187,9 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const body = (await req.json()) as {
     ids?: string[];
     stage?: string;
@@ -191,7 +216,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   for (const id of body.ids) {
-    execute(`UPDATE leads SET ${updates.join(", ")} WHERE id = ?`, [...params, id]);
+    execute(`UPDATE leads SET ${updates.join(", ")} WHERE id = ? AND user_id = ?`, [...params, id, user.id]);
   }
   return NextResponse.json({ updated: body.ids.length });
 }

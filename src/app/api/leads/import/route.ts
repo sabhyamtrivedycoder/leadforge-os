@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Papa from "papaparse";
 import { NextRequest, NextResponse } from "next/server";
+import { consumeLeadQuota, getUserRemainingLeads, requireApiUser } from "@/lib/auth";
 import { inferCategoryFromNiche } from "@/lib/categories";
 import { ensureSeeded } from "@/lib/db/seed";
 import { insertCandidateLead } from "@/lib/engine/orchestrator";
@@ -22,6 +23,16 @@ function pick(row: Record<string, string>, keys: string[]): string | null {
 
 export async function POST(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
+  if (getUserRemainingLeads(user.id) <= 0) {
+    return NextResponse.json(
+      { error: "Lead quota exhausted. Upgrade on /pricing to import more leads.", code: "QUOTA_EXCEEDED" },
+      { status: 402 }
+    );
+  }
+
   try {
     const body = (await req.json()) as {
       csvText?: string;
@@ -53,8 +64,13 @@ export async function POST(req: NextRequest) {
     const skipDuplicates = body.skipDuplicates ?? true;
     const inserted: string[] = [];
     const duplicates: Array<{ company: string; reason: string | null }> = [];
+    let quotaStopped = false;
 
     for (const row of parsed.data.slice(0, 120)) {
+      if (getUserRemainingLeads(user.id) <= 0) {
+        quotaStopped = true;
+        break;
+      }
       const company = pick(row, ["Business", "Company", "Company Name", "Name", "business_name"]);
       if (!company) continue;
       const niche = pick(row, ["Niche", "Category", "Industry", "Sub Niche"]);
@@ -85,24 +101,31 @@ export async function POST(req: NextRequest) {
           location: market,
           country: market,
           ticket_estimate: ticket,
-          source_type: body.useSampleDossier ? "Sample Dossier CSV" : "CSV Import",
+          source_type: body.useSampleDossier ? "Real Audit CSV" : "CSV Import",
           signals: flaws ? flaws.split(";").map((s) => s.trim()).filter(Boolean).slice(0, 3) : [],
         },
         {
+          userId: user.id,
           mode,
           provenance: "csv_import",
           skipDuplicates,
         }
       );
 
-      if (res.lead) inserted.push(res.lead.id);
-      else duplicates.push({ company, reason: res.duplicateReason });
+      if (res.lead) {
+        consumeLeadQuota(user.id, 1, `CSV import: ${company}`, res.lead.id);
+        inserted.push(res.lead.id);
+      } else {
+        duplicates.push({ company, reason: res.duplicateReason });
+      }
     }
 
     return NextResponse.json({
       parsedRows: parsed.data.length,
       insertedCount: inserted.length,
       duplicateCount: duplicates.length,
+      quotaStopped,
+      remainingLeads: getUserRemainingLeads(user.id),
       duplicates: duplicates.slice(0, 15),
     });
   } catch (err) {

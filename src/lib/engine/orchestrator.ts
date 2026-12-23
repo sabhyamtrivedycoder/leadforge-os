@@ -47,15 +47,21 @@ export function isSuppressed(email: string | null, domain: string | null): boole
 export function insertCandidateLead(
   cand: DiscoveryCandidate,
   options: {
+    userId?: string | null;
     mode: AutomationMode;
     provenance: ProvenanceType;
     campaignId?: string | null;
     skipDuplicates?: boolean;
   }
 ): { lead: LeadRecord | null; duplicateOf: string | null; duplicateReason: string | null } {
-  const existing = queryAll<Pick<LeadRecord, "id" | "company_name" | "canonical_domain" | "email">>(
-    "SELECT id, company_name, canonical_domain, email FROM leads WHERE duplicate_of IS NULL"
-  );
+  const existing = options.userId
+    ? queryAll<Pick<LeadRecord, "id" | "company_name" | "canonical_domain" | "email">>(
+        "SELECT id, company_name, canonical_domain, email FROM leads WHERE duplicate_of IS NULL AND user_id = ?",
+        [options.userId]
+      )
+    : queryAll<Pick<LeadRecord, "id" | "company_name" | "canonical_domain" | "email">>(
+        "SELECT id, company_name, canonical_domain, email FROM leads WHERE duplicate_of IS NULL"
+      );
 
   const websiteUrl = normalizeUrl(cand.website_url);
   const canonicalDomain = normalizeDomain(cand.website_url || cand.email);
@@ -96,14 +102,15 @@ export function insertCandidateLead(
 
   execute(
     `INSERT INTO leads (
-       id, company_name, canonical_domain, website_url, contact_name, contact_role, email, phone,
+       id, user_id, company_name, canonical_domain, website_url, contact_name, contact_role, email, phone,
        social_links_json, category, sub_niche, location, country, ticket_estimate, source_type,
        provenance, mode, stage, priority, fit_score, gap_score, intent_score, composite_score,
        confidence, verdict_reason, framework_json, email_status, compliance_region, consent_basis,
        suppressed, duplicate_of, campaign_id, notes, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
+      options.userId ?? null,
       sanitizeUntrustedText(cand.company_name, 120),
       canonicalDomain,
       websiteUrl,

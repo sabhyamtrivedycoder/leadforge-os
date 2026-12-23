@@ -27,6 +27,8 @@ const CONNECTORS = [
 
 export default function DiscoverPage() {
   const [tab, setTab] = useState<"manual" | "semi_auto" | "auto">("semi_auto");
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [briefBanner, setBriefBanner] = useState<string | null>(null);
 
   // Manual entry state
   const [manualForm, setManualForm] = useState({
@@ -84,6 +86,25 @@ export default function DiscoverPage() {
   });
   const [campMsg, setCampMsg] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user) setRemaining(d.user.leads_remaining);
+        const p = d?.profile;
+        if (p) {
+          setDiscCat(p.target_category as CategorySlug);
+          if (p.target_location) setDiscLocation(p.target_location);
+          if (p.operating_mode) {
+            setDiscMode(p.operating_mode);
+            setTab(p.operating_mode);
+          }
+          setBriefBanner(`Pre-filled from your Target Brief: ${p.ideal_customer} (${p.target_location})`);
+        }
+      })
+      .catch(() => null);
+  }, []);
+
   async function submitManualLead(e: React.FormEvent) {
     e.preventDefault();
     setManualMsg(null);
@@ -95,6 +116,10 @@ export default function DiscoverPage() {
     const d = await res.json();
     if (res.ok) {
       setManualMsg(`Created manual lead "${d.lead.company_name}" (Score ${d.lead.composite_score}).`);
+      if (typeof d.remaining === "number") {
+        setRemaining(d.remaining);
+        window.dispatchEvent(new Event("leadforge:refresh-auth"));
+      }
       setManualForm({ company_name: "", website_url: "", contact_name: "", email: "", phone: "", category: manualForm.category, location: "" });
     } else {
       setManualMsg(`Error: ${d.error}`);
@@ -129,6 +154,10 @@ export default function DiscoverPage() {
       const d = await res.json();
       if (res.ok) {
         setCsvMsg(`Parsed ${d.parsedRows} rows: inserted ${d.insertedCount} lead(s), skipped ${d.duplicateCount} duplicate(s).`);
+        if (typeof d.remainingLeads === "number") {
+          setRemaining(d.remainingLeads);
+          window.dispatchEvent(new Event("leadforge:refresh-auth"));
+        }
       } else {
         setCsvMsg(`Import error: ${d.error}`);
       }
@@ -157,6 +186,10 @@ export default function DiscoverPage() {
       });
       const d = await res.json();
       setDiscResult(d);
+      if (typeof d.remainingLeads === "number") {
+        setRemaining(d.remainingLeads);
+        window.dispatchEvent(new Event("leadforge:refresh-auth"));
+      }
     } catch (err) {
       setDiscResult({ error: (err as Error).message });
     } finally {
@@ -182,12 +215,26 @@ export default function DiscoverPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="text-[11px] font-mono uppercase tracking-wider text-[#8A887F]">
-          10 Industry Categories | Zero-Key Public Sources
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">
+            10 Industry Categories | Real Public Sources
+          </div>
+          <h1 className="text-[22px] font-semibold tracking-tight mt-0.5">Discovery</h1>
         </div>
-        <h1 className="text-[24px] font-semibold tracking-tight mt-0.5">Discovery Lab</h1>
+        {remaining !== null && (
+          <div className="text-[12px] font-mono px-3 py-1.5 rounded-md bg-white border border-[#E6E5E1] text-[#18181B]">
+            {remaining} lead credit(s) remaining{" "}
+            <Link href="/pricing" className="text-[#1D4ED8] ml-1 hover:underline">Plans</Link>
+          </div>
+        )}
       </div>
+      {briefBanner && (
+        <div className="px-3.5 py-2.5 rounded-lg bg-white border border-[#E6E5E1] text-[12px] text-[#52525B] flex items-center justify-between gap-2">
+          <span>{briefBanner}</span>
+          <Link href="/onboarding" className="text-[#1D4ED8] hover:underline shrink-0">Edit brief</Link>
+        </div>
+      )}
 
       {/* Mode Switcher Tabs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -261,9 +308,9 @@ export default function DiscoverPage() {
               <button
                 onClick={() => runCsvImport(true)}
                 disabled={csvLoading}
-                className="px-3.5 py-2 rounded-lg bg-[#D9F99D] text-[#141413] border border-[#BEF264] text-[12px] font-semibold cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-white text-[#18181B] border border-[#D4D3CD] hover:bg-[#F2F2F0] text-[12px] font-medium cursor-pointer"
               >
-                Import 48-Lead Sample Dossier
+                Import 48-Lead Audit CSV (optional)
               </button>
             </div>
             {csvMsg && <div className="text-[12px] p-2.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF]">{csvMsg}</div>}

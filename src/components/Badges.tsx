@@ -43,7 +43,7 @@ export function StageBadge({ stage }: { stage: LeadStage }) {
   };
   const cls =
     stage === "won"
-      ? "bg-[#141413] text-[#D9F99D] border-[#141413]"
+      ? "bg-[#18181B] text-white border-[#18181B]"
       : stage === "replied"
         ? "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]"
         : stage === "pending_approval"

@@ -140,7 +140,7 @@ export default function OrchestratorPage() {
           <button
             onClick={runTick}
             disabled={ticking}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#141413] text-[#D9F99D] text-[13px] font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#18181B] text-white text-[13px] font-medium hover:bg-[#27272A] disabled:opacity-50 cursor-pointer"
           >
             <Play className="w-4 h-4" /> {ticking ? "Running Tick..." : "Run Orchestrator Tick"}
           </button>

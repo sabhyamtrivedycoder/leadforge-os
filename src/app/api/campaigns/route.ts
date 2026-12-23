@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { requireApiUser } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db/client";
 import { ensureSeeded } from "@/lib/db/seed";
 import { getSentCountToday } from "@/lib/engine/orchestrator";
@@ -24,10 +25,16 @@ const CreateCampaignSchema = z.object({
 
 export async function GET() {
   ensureSeeded();
-  const rows = queryAll<CampaignRecord>("SELECT * FROM campaigns ORDER BY created_at DESC");
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
+  const rows = queryAll<CampaignRecord>(
+    "SELECT * FROM campaigns WHERE user_id = ? ORDER BY created_at DESC",
+    [user.id]
+  );
   const campaigns = rows.map((c) => {
     const leadCount = Number(
-      queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM leads WHERE campaign_id = ?", [c.id])?.cnt ?? 0
+      queryOne<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM leads WHERE campaign_id = ? AND user_id = ?", [c.id, user.id])?.cnt ?? 0
     );
     return {
       ...c,
@@ -40,6 +47,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const parsed = CreateCampaignSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid campaign payload", details: parsed.error.flatten() }, { status: 400 });
@@ -49,12 +59,13 @@ export async function POST(req: NextRequest) {
   const now = new Date().toISOString();
   execute(
     `INSERT INTO campaigns (
-       id, name, category, mode, product_brief, target_brief, icp_refinements_json,
+       id, user_id, name, category, mode, product_brief, target_brief, icp_refinements_json,
        confidence_threshold, credit_budget_cap, daily_send_cap, send_window_start,
        send_window_end, timezone, schedule_minutes, status, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?, 'Asia/Kolkata', ?, 'active', ?, ?)`,
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?, 'Asia/Kolkata', ?, 'active', ?, ?)`,
     [
       id,
+      user.id,
       d.name,
       d.category,
       d.mode,
@@ -76,14 +87,17 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   ensureSeeded();
+  const { user, error } = await requireApiUser();
+  if (error) return error;
+
   const body = (await req.json()) as { id?: string; status?: "active" | "paused" | "stopped"; mode?: "manual" | "semi_auto" | "auto" };
   if (!body.id) return NextResponse.json({ error: "Missing campaign id" }, { status: 400 });
   const now = new Date().toISOString();
   if (body.status) {
-    execute("UPDATE campaigns SET status = ?, updated_at = ? WHERE id = ?", [body.status, now, body.id]);
+    execute("UPDATE campaigns SET status = ?, updated_at = ? WHERE id = ? AND user_id = ?", [body.status, now, body.id, user.id]);
   }
   if (body.mode) {
-    execute("UPDATE campaigns SET mode = ?, updated_at = ? WHERE id = ?", [body.mode, now, body.id]);
+    execute("UPDATE campaigns SET mode = ?, updated_at = ? WHERE id = ? AND user_id = ?", [body.mode, now, body.id, user.id]);
   }
-  return NextResponse.json({ campaign: queryOne("SELECT * FROM campaigns WHERE id = ?", [body.id]) });
+  return NextResponse.json({ campaign: queryOne("SELECT * FROM campaigns WHERE id = ? AND user_id = ?", [body.id, user.id]) });
 }

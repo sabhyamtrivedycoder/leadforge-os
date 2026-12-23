@@ -1,17 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f7f5;
+  --bg-canvas: #f8f8f7;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f0ec;
-  --border-hairline: #e4e3dc;
-  --border-strong: #cfcec5;
-  --text-primary: #141413;
-  --text-secondary: #5c5b55;
-  --text-muted: #8a887f;
-  --accent-ink: #141413;
-  --accent-volt: #d9f99d;
-  --accent-blue: #2563eb;
+  --bg-subtle: #f2f2f0;
+  --border-hairline: #e6e5e1;
+  --border-strong: #d4d3cd;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent: #1d4ed8;
 }
 
 * {
@@ -32,18 +30,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d6d5cd;
+  background: #d4d4d8;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8b7ad;
+  background: #a1a1aa;
 }
