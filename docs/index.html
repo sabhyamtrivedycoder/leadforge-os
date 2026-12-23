@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>LeadForge — Focused Lead Discovery &amp; Outreach Platform</title>
+  <meta name="description" content="Multi-category lead generation across Manual, Semi-Auto, and Automated workflows. 10 free leads after login, 6-question clarity brief, real public data sources, zero fake data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F7;
+      --surface: #FFFFFF;
+      --subtle: #F2F2F0;
+      --border: #E6E5E1;
+      --border-strong: #D4D3CD;
+      --ink: #18181B;
+      --secondary: #52525B;
+      --muted: #71717A;
+      --cobalt: #1D4ED8;
+      --emerald: #047857;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 500; }
+    .nav-links a { color: var(--secondary); text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #27272A; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--subtle); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .hero {
+      padding: 72px 0 64px;
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--secondary);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+    h1 {
+      font-size: clamp(32px, 4.5vw, 46px);
+      line-height: 1.08; letter-spacing: -0.03em; margin: 16px 0; font-weight: 600;
+    }
+    h2 { font-size: 26px; letter-spacing: -0.02em; margin: 6px 0 0; font-weight: 600; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .lead { font-size: 16px; color: var(--secondary); max-width: 540px; margin: 0 0 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .step-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 8px;
+      background: #FAFAF9; border: 1px solid #ECECE9;
+      font-size: 13px;
+    }
+    .step-row + .step-row { margin-top: 8px; }
+
+    section.band { padding: 64px 0; border-top: 1px solid var(--border); }
+    section.band-white { background: var(--surface); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    .mode-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary);
+    }
+
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: #FAFAF9;
+      font-family: inherit; font-size: 13px; color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: #fff; }
+    label.field { display: block; font-size: 12px; font-weight: 500; color: #3F3F46; margin-bottom: 5px; }
+
+    .check-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #FAFAF9; font-size: 12px; color: #3F3F46; cursor: pointer; user-select: none;
+    }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .price-val { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+    ul.clean { list-style: none; padding: 0; margin: 14px 0 0; }
+    ul.clean li { font-size: 13px; color: #3F3F46; padding: 5px 0; border-bottom: 1px solid #F4F4F2; }
+    ul.clean li:last-child { border-bottom: none; }
+
+    .result-box {
+      background: #FAFAF9; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; font-size: 12px; white-space: pre-wrap; word-break: break-word;
+    }
+    .lead-item {
+      padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .lead-item + .lead-item { margin-top: 8px; }
+    .lead-item a { color: var(--cobalt); text-decoration: none; font-size: 12px; }
+    .lead-item a:hover { text-decoration: underline; }
+
+    .code-bar {
+      background: #18181B; color: #F4F4F5; padding: 14px 16px; border-radius: 8px;
+      font-size: 12px; overflow-x: auto; line-height: 1.6;
+    }
+
+    footer { border-top: 1px solid var(--border); background: var(--surface); padding: 24px 0; font-size: 12px; color: var(--muted); }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 0; }
+      .grid-3, .grid-5, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#18181B"></rect>
+          <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
+          <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
+          <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
+        </svg>
+        <span>LeadForge</span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#modes">Modes</a>
+        <a class="hide-sm" href="#clarity">Clarity Brief</a>
+        <a class="hide-sm" href="#live">Live Demo</a>
+        <a class="hide-sm" href="#pricing">Pricing</a>
+        <a class="hide-sm" href="#security">Security</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/sabhyamtrivedycoder/leadforge-os" target="_blank" rel="noreferrer">View Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container hero">
+      <div>
+        <div class="pill"><span class="dot"></span> Real public data sources &middot; 10 free leads after login</div>
+        <h1>Find real leads the way your team actually works.</h1>
+        <p class="lead">
+          Run discovery manually, approve AI-assisted verdicts before outreach, or automate the full pipeline with rate limits, CSRF guards, and compliance controls. Zero fake data.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#live">Try live HN lead pull</a>
+          <a class="btn btn-secondary" href="#clarity">Build your 6-step brief</a>
+          <a class="btn btn-secondary" href="#deploy">Run full-stack app</a>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:14px;">
+          Note: GitHub Pages hosts this static public site &amp; live browser-side Hacker News pull. Full login, SQLite sessions, 10-lead quota ledger, admin RBAC, and CSRF middleware run in the Next.js server included in this repository.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ECECE9;padding-bottom:10px;margin-bottom:12px;">
+          <span style="font-size:12px;font-weight:600;">Full-Stack Workflow</span>
+          <span class="mono" style="font-size:11px;color:var(--muted);">Next.js + SQLite</span>
+        </div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">01</span>Sign up &amp; claim 10 free leads</span><span class="mono" style="font-size:11px;color:var(--secondary);">scrypt auth</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">02</span>Complete 6 clarity Q&amp;As</span><span class="mono" style="font-size:11px;color:var(--secondary);">ICP brief</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">03</span>Pull real API leads or CSV</span><span class="mono" style="font-size:11px;color:var(--secondary);">0 fake rows</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">04</span>Audit TTFB, SSL, MX/SPF/DMARC</span><span class="mono" style="font-size:11px;color:var(--secondary);">SSRF-safe</span></div>
+        <div class="step-row"><span><span class="mono" style="color:var(--muted);margin-right:8px;">05</span>Manual, Semi-Auto, or Full Auto</span><span class="mono" style="font-size:11px;color:var(--secondary);">Your gate</span></div>
+      </div>
+    </div>
+
+    <section id="modes" class="band band-white">
+      <div class="container">
+        <div class="eyebrow mono">Three Operating Modes</div>
+        <h2>From manual control to guarded automation.</h2>
+        <div class="grid-3" style="margin-top:24px;">
+          <div class="card" style="background:#FAFAF9;">
+            <span class="mode-tag mono">Manual</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Research Workbench</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Generate Boolean search dorks, upload CSVs (1 MB limit), enter leads directly, run site/DNS audits, and copy outreach scripts.</p>
+          </div>
+          <div class="card" style="background:#FAFAF9;">
+            <span class="mode-tag mono">Semi-Auto</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Human-in-the-Loop Queue</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Batch-discover from free public sources, inspect explainable fit verdicts, and approve or edit every draft before anything enters the outbox.</p>
+          </div>
+          <div class="card" style="background:#FAFAF9;">
+            <span class="mode-tag mono">Full Auto</span>
+            <h3 style="margin:12px 0 6px;font-size:16px;">Guarded Autopilot</h3>
+            <p style="margin:0;font-size:13px;color:var(--secondary);">Durable SQLite state machine with idempotency keys, daily caps, business-hour windows, circuit breakers, suppression checks, and kill switch.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:36px;">
+          <div class="eyebrow mono" style="margin-bottom:12px;">Ten Industry Categories</div>
+          <div class="grid-5">
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Local SMB</strong><div style="font-size:11px;color:var(--muted);">Overpass &middot; BANT</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">B2B SaaS</strong><div style="font-size:11px;color:var(--muted);">HN &amp; YC &middot; CHAMP</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">E-commerce</strong><div style="font-size:11px;color:var(--muted);">Store Audit &middot; BANT</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Agencies</strong><div style="font-size:11px;color:var(--muted);">GitHub &middot; CHAMP</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Real Estate</strong><div style="font-size:11px;color:var(--muted);">Overpass &middot; MEDDIC</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Startups</strong><div style="font-size:11px;color:var(--muted);">YC OSS &middot; CHAMP</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Enterprise</strong><div style="font-size:11px;color:var(--muted);">SEC EDGAR &middot; MEDDIC</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Recruiting</strong><div style="font-size:11px;color:var(--muted);">GitHub &amp; HN &middot; BANT</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Creators</strong><div style="font-size:11px;color:var(--muted);">Dorks &amp; CSV &middot; BANT</div></div>
+            <div class="card" style="padding:12px 14px;"><strong style="font-size:13px;">Luxury / Export</strong><div style="font-size:11px;color:var(--muted);">Audit &middot; MEDDIC</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="clarity" class="band">
+      <div class="container">
+        <div class="eyebrow mono">Post-Login Clarity Flow</div>
+        <h2>Interactive 6-Question Target Brief</h2>
+        <p style="font-size:14px;color:var(--secondary);margin:6px 0 22px;max-width:600px;">
+          Answer these 6 questions to align on what to find, where to find it, in which industry, and how automated LeadForge should run.
+        </p>
+
+        <div class="grid-2">
+          <div class="card" style="display:grid;gap:14px;">
+            <div>
+              <label class="field" for="q1">1. What are you offering?</label>
+              <input id="q1" type="text" placeholder="e.g. Fast custom websites and redesigns" value="Fast custom websites and redesigns" />
+            </div>
+            <div>
+              <label class="field" for="q2">2. Which industry category first?</label>
+              <select id="q2">
+                <option value="Local Businesses & SMBs">Local Businesses &amp; SMBs</option>
+                <option value="B2B SaaS & Software" selected>B2B SaaS &amp; Software</option>
+                <option value="E-commerce & D2C Brands">E-commerce &amp; D2C Brands</option>
+                <option value="Agencies & Consultancies">Agencies &amp; Consultancies</option>
+                <option value="Real Estate & Luxury Property">Real Estate &amp; Luxury Property</option>
+                <option value="Startups & Funded Ventures">Startups &amp; Funded Ventures</option>
+                <option value="Enterprise & Public Companies">Enterprise &amp; Public Companies</option>
+                <option value="Recruiting & Technical Talent">Recruiting &amp; Technical Talent</option>
+                <option value="Creators & Influencers">Creators &amp; Influencers</option>
+                <option value="Hospitality, Luxury & Exports">Hospitality, Luxury &amp; Exports</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div>
+                <label class="field" for="q3a">3. Who is the ideal customer?</label>
+                <input id="q3a" type="text" value="Early-stage SaaS founders" />
+              </div>
+              <div>
+                <label class="field" for="q3b">Target city / region</label>
+                <input id="q3b" type="text" value="San Francisco" />
+              </div>
+            </div>
+            <div>
+              <label class="field">4. Where should we look?</label>
+              <div class="check-row" id="q4">
+                <span class="chip active" data-val="Hacker News Algolia">Hacker News</span>
+                <span class="chip" data-val="OpenStreetMap Overpass">OpenStreetMap</span>
+                <span class="chip" data-val="YC Startup Index">YC Index</span>
+                <span class="chip" data-val="GitHub Public API">GitHub</span>
+                <span class="chip" data-val="SEC EDGAR Filings">SEC EDGAR</span>
+                <span class="chip" data-val="CSV Upload">CSV Upload</span>
+              </div>
+            </div>
+            <div>
+              <label class="field">5. Which signals matter most?</label>
+              <div class="check-row" id="q5">
+                <span class="chip active" data-val="Slow or outdated site">Slow/outdated site</span>
+                <span class="chip active" data-val="Recently launched">Recently launched</span>
+                <span class="chip" data-val="Actively hiring">Hiring</span>
+                <span class="chip" data-val="Missing SSL/SEO/OG">Missing SSL/SEO</span>
+                <span class="chip" data-val="Free webmail on business">Free webmail</span>
+              </div>
+            </div>
+            <div>
+              <label class="field" for="q6">6. Operating mode</label>
+              <select id="q6">
+                <option value="Manual">Manual (full human control)</option>
+                <option value="Semi-Auto (HITL)" selected>Semi-Auto (recommended review queue)</option>
+                <option value="Full Auto (Autopilot)">Full Auto (guarded state machine)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="genBriefBtn" type="button">Generate clarity brief &amp; search query</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14px;">Generated Clarity Brief</strong>
+              <button class="btn btn-secondary btn-sm" id="copyBriefBtn" type="button">Copy JSON</button>
+            </div>
+            <div class="result-box mono" id="briefOut"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="live" class="band band-white">
+      <div class="container">
+        <div class="eyebrow mono">Zero Fake Data Proof</div>
+        <h2>Live Public API Lead Pull (Hacker News)</h2>
+        <p style="font-size:14px;color:var(--secondary);margin:6px 0 18px;max-width:620px;">
+          Queries the real public <span class="mono">hn.algolia.com</span> endpoint directly from your browser for recent <strong>Show HN</strong> launches. No keys, no mock arrays.
+        </p>
+        <div class="card">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
+            <div style="flex:1;min-width:200px;">
+              <label class="field" for="hnQuery">Topic / keyword</label>
+              <input id="hnQuery" type="text" value="saas" placeholder="e.g. saas, ai, crm, ecommerce" />
+            </div>
+            <div style="width:120px;">
+              <label class="field" for="hnLimit">Limit</label>
+              <select id="hnLimit">
+                <option value="3">3 leads</option>
+                <option value="5" selected>5 leads</option>
+                <option value="10">10 leads</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="hnFetchBtn" type="button">Pull real leads</button>
+          </div>
+          <div id="hnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Click &ldquo;Pull real leads&rdquo; to query live Hacker News launches.</div>
+          <div id="hnResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="band">
+      <div class="container">
+        <div class="eyebrow mono">Transparent Pricing</div>
+        <h2>Start free with 10 real leads after login.</h2>
+        <div class="grid-3" style="margin-top:24px;">
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;">Free</div>
+            <div class="price-val mono" style="margin-top:8px;">$0 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">10 free leads granted on signup. No card required.</p>
+            <ul class="clean">
+              <li>10 verified discovery or CSV leads</li>
+              <li>6-question ICP clarity brief</li>
+              <li>All 10 industry categories</li>
+              <li>Manual + Semi-Auto HITL queue</li>
+              <li>Live site &amp; DNS MX/SPF/DMARC audit</li>
+            </ul>
+          </div>
+          <div class="card" style="border-color:var(--ink);">
+            <div style="font-size:14px;font-weight:600;">Starter</div>
+            <div class="price-val mono" style="margin-top:8px;">$29 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">For solo founders and boutique agencies.</p>
+            <ul class="clean">
+              <li>250 leads per month</li>
+              <li>Full Autopilot state-machine pipeline</li>
+              <li>Short-circuit waterfall trace receipts</li>
+              <li>BYOK Hunter, Apollo &amp; LLM adapters</li>
+              <li>Compliance &amp; suppression enforcement</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;">Pro</div>
+            <div class="price-val mono" style="margin-top:8px;">$79 <span style="font-size:13px;font-weight:400;color:var(--muted);">/ mo</span></div>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">For high-volume outbound teams.</p>
+            <ul class="clean">
+              <li>1,500 leads per month</li>
+              <li>HMAC-SHA256 outbound webhooks</li>
+              <li>Unlimited campaigns &amp; ICP briefs</li>
+              <li>Custom sending windows &amp; daily caps</li>
+              <li>GDPR / CAN-SPAM / DPDP audit log</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="band band-white">
+      <div class="container">
+        <div class="eyebrow mono">Security Audit Summary</div>
+        <h2>Hardened before shipping.</h2>
+        <div class="grid-3" style="margin-top:20px;">
+          <div class="card">
+            <strong style="font-size:14px;">Auth, RBAC &amp; Sessions</strong>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">Salted <span class="mono">scrypt</span> password hashing (<span class="mono">timingSafeEqual</span>), SHA-256 hashed DB sessions, <span class="mono">HttpOnly SameSite=Lax</span> cookies, <span class="mono">ADMIN_EMAIL</span> RBAC guarding <span class="mono">/admin</span>, optional Supabase config.</p>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;">CSRF, CORS &amp; Headers</strong>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">Edge middleware blocks cross-origin mutations, enforces strict origin allowlist (no wildcard <span class="mono">*</span>), sets CSP, HSTS, <span class="mono">X-Frame-Options: DENY</span>, <span class="mono">nosniff</span>, and disables source maps.</p>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;">SSRF, SQL &amp; Rate Limits</strong>
+            <p style="font-size:12px;color:var(--secondary);margin:6px 0 0;">100% parameterized SQLite queries, zero <span class="mono">dangerouslySetInnerHTML</span>, private-IP SSRF blocking, 1 MB CSV cap, formula neutralization, and sliding-window HTTP <span class="mono">429</span> rate limiting.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy" class="band">
+      <div class="container">
+        <div class="eyebrow mono">Run The Full-Stack App</div>
+        <h2>Clone and launch locally in 30 seconds.</h2>
+        <pre class="code-bar mono" style="margin-top:16px;">git clone https://github.com/sabhyamtrivedycoder/leadforge-os.git
+cd leadforge-os
+npm install
+npm test        # 25/25 unit, auth, quota &amp; security tests
+npm run dev     # Opens full Next.js app with login, 10 free leads &amp; SQLite</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>LeadForge &mdash; Built by Sabhyam Trivedy. Real public sources, clear quotas, zero fake data.</span>
+      <a href="https://github.com/sabhyamtrivedycoder/leadforge-os" target="_blank" rel="noreferrer" style="color:var(--ink);text-decoration:none;font-weight:500;">github.com/sabhyamtrivedycoder/leadforge-os</a>
+    </div>
+  </footer>
+
+  <script>
+    function bindChips(containerId) {
+      document.getElementById(containerId).addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        chip.classList.toggle("active");
+      });
+    }
+    bindChips("q4");
+    bindChips("q5");
+
+    function buildBrief() {
+      const offering = document.getElementById("q1").value.trim();
+      const category = document.getElementById("q2").value;
+      const customer = document.getElementById("q3a").value.trim();
+      const location = document.getElementById("q3b").value.trim();
+      const sources = [...document.querySelectorAll("#q4 .chip.active")].map((el) => el.dataset.val);
+      const signals = [...document.querySelectorAll("#q5 .chip.active")].map((el) => el.dataset.val);
+      const mode = document.getElementById("q6").value;
+
+      const payload = {
+        offering,
+        category,
+        ideal_customer: customer,
+        target_location: location,
+        preferred_sources: sources,
+        priority_signals: signals,
+        operating_mode: mode,
+        suggested_google_dork: `"${location}" "${customer}" ("contact" OR "enquiry")`,
+        free_leads_after_login: 10
+      };
+      document.getElementById("briefOut").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.getElementById("genBriefBtn").addEventListener("click", buildBrief);
+    document.getElementById("copyBriefBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(document.getElementById("briefOut").textContent || "");
+      const btn = document.getElementById("copyBriefBtn");
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = "Copy JSON"; }, 1400);
+    });
+    buildBrief();
+
+    function safeText(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.textContent;
+    }
+
+    document.getElementById("hnFetchBtn").addEventListener("click", async () => {
+      const q = document.getElementById("hnQuery").value.trim() || "saas";
+      const limit = Number(document.getElementById("hnLimit").value) || 5;
+      const status = document.getElementById("hnStatus");
+      const out = document.getElementById("hnResults");
+      status.textContent = "Querying https://hn.algolia.com/api/v1/search_by_date ...";
+      out.innerHTML = "";
+      try {
+        const resp = await fetch(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=show_hn&hitsPerPage=${limit}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const hits = data.hits || [];
+        status.textContent = `Returned ${hits.length} real Show HN lead(s) live from Hacker News.`;
+        hits.forEach((hit) => {
+          const item = document.createElement("div");
+          item.className = "lead-item";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.style.fontWeight = "600";
+          title.style.fontSize = "13px";
+          title.textContent = safeText((hit.title || "").replace(/^Show HN:\s*/i, ""));
+
+          const meta = document.createElement("div");
+          meta.className = "mono";
+          meta.style.fontSize = "11px";
+          meta.style.color = "#71717A";
+          meta.style.marginTop = "3px";
+          meta.textContent = `maker: ${safeText(hit.author)} | points: ${hit.points ?? 0}`;
+
+          left.appendChild(title);
+          left.appendChild(meta);
+
+          const right = document.createElement("div");
+          if (hit.url && /^https?:\/\//i.test(hit.url)) {
+            const link = document.createElement("a");
+            link.href = hit.url;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = "Visit site";
+            right.appendChild(link);
+          }
+
+          item.appendChild(left);
+          item.appendChild(right);
+          out.appendChild(item);
+        });
+      } catch (err) {
+        status.textContent = `Could not reach Hacker News API: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

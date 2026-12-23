@@ -1,8 +1,13 @@
-# LeadForge OS
+# LeadForge
+
+**Live Website (GitHub Pages):** https://sabhyamtrivedycoder.github.io/leadforge-os/  
+**Repository:** https://github.com/sabhyamtrivedycoder/leadforge-os
 
 A multi-category, full-stack **Lead Generation & Intelligence Operating System** built across **Manual**, **Semi-Automatic (Human-in-the-Loop)**, and **Fully Automatic (Autopilot)** operational workflows.
 
-Designed with **zero paid API keys required out of the box** while remaining BYOK-ready (`Hunter.io`, `Apollo.io`, `GitHub Token`, `LLM APIs`).
+> **Hosting Note:** GitHub Pages hosts the static public website & live browser-side Hacker News pull (`docs/index.html`). Full `scrypt` login, SQLite sessions, 10-free-lead quota enforcement, 6-question onboarding persistence, CSRF/CORS middleware, and `/admin` RBAC run inside the Next.js server locally (`npm run dev`) or on any Node.js host (Vercel / Render / Railway).
+
+Designed with **zero paid API keys required out of the box** while remaining BYOK-ready (`Hunter.io`, `Apollo.io`, `GitHub Token`, `LLM APIs`, optional `Supabase` & `Stripe`).
 
 ---
 
