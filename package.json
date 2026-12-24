@@ -2,6 +2,9 @@
   "name": "leadforge-os",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "description": "LeadForge OS - Multi-category Lead Generation and Intelligence Platform spanning Manual, Semi-Automatic (HITL), and Fully Automatic (Autopilot) workflows.",
   "scripts": {
     "dev": "next dev --port 3000",

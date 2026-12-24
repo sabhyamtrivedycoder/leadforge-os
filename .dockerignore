@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env
+.env.*
+data/*.db
+data/*.db-wal
+data/*.db-shm
+coverage
+*.log
+docs

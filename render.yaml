@@ -1,0 +1,48 @@
+# Render Blueprint for LeadForge OS (Full-Stack Next.js 15 + Node 24 node:sqlite + Razorpay)
+# Deploy from https://github.com/sabhyamtrivedycoder/leadforge-os -> New -> Blueprint.
+# Set all sync:false secrets privately in the Render Dashboard (NEVER commit secrets).
+services:
+  - type: web
+    name: leadforge-os
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/billing/plans
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FORCE_SECURE_COOKIE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ENABLE_LOCAL_SAMPLE_IMPORT
+        value: "false"
+      - key: ALLOW_SANDBOX_BILLING
+        value: "false"
+      - key: LEADFORGE_DB_PATH
+        value: /app/data/leadforge.db
+      - key: NEXT_PUBLIC_FIREBASE_API_KEY
+        value: AIzaSyAebvORI0gC2IecUyWDDh8Rr_abrRBPP9c
+      - key: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+        value: leadforge-os-sabhyam.firebaseapp.com
+      - key: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+        value: leadforge-os-sabhyam
+      - key: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+        value: leadforge-os-sabhyam.firebasestorage.app
+      - key: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+        value: "53967226674"
+      - key: NEXT_PUBLIC_FIREBASE_APP_ID
+        value: 1:53967226674:web:2b3fa254dde9eb1821392b
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: NEXT_PUBLIC_RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
