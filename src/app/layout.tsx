@@ -16,9 +16,22 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LeadForge — Focused Lead Discovery & Outreach Workspace",
+  title: "LeadForge — Find Real Leads Faster",
   description:
-    "Honest, multi-category lead generation across Manual, Semi-Auto, and Automated workflows. Start with 10 free leads after login.",
+    "Focused lead discovery and outreach platform across Manual, Semi-Auto, and Automated workflows. Start with 10 free leads after login.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "LeadForge — Find Real Leads Faster",
+    description:
+      "Multi-category lead generation across Manual, Semi-Auto, and Automated workflows.",
+    images: ["/logo-mark.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

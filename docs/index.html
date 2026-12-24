@@ -6,9 +6,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>LeadForge — Find Real Leads Faster</title>
   <meta name="description" content="Focused lead discovery and outreach platform across Manual, Semi-Auto, and Automated workflows. Start free with 10 leads after login." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#18181B" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://sabhyamtrivedycoder.github.io/leadforge-os/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <meta property="og:title" content="LeadForge — Find Real Leads Faster" />
+  <meta property="og:description" content="Find real leads across Manual, Semi-Auto, and Automated workflows. 10 free leads after login." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sabhyamtrivedycoder.github.io/leadforge-os/" />
+  <meta property="og:image" content="https://sabhyamtrivedycoder.github.io/leadforge-os/logo-mark.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="LeadForge — Find Real Leads Faster" />
+  <meta name="twitter:description" content="Find real leads across Manual, Semi-Auto, and Automated workflows. 10 free leads after login." />
+  <meta name="twitter:image" content="https://sabhyamtrivedycoder.github.io/leadforge-os/logo-mark.png" />
   <style>
     :root {
       --bg: #F8F8F7;
@@ -17,16 +31,17 @@
       --border: #E6E5E1;
       --border-strong: #D4D3CD;
       --ink: #18181B;
-      --secondary: #52525B;
-      --muted: #71717A;
+      --secondary: #3F3F46;
+      --muted: #52525B;
       --cobalt: #1D4ED8;
       --emerald: #047857;
       --amber: #B45309;
       --red: #B91C1C;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5; }
-    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
@@ -61,7 +76,9 @@
     .alert-info { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
 
     /* Public Header */
-    .pub-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .pub-header { position: sticky; top: 0; z-index: 40; background: #FFFFFF; border-bottom: 1px solid var(--border); }
+    .logo-img { width: 24px; height: 24px; border-radius: 6px; display: block; flex-shrink: 0; }
+    .logo-img-lg { width: 32px; height: 32px; border-radius: 8px; display: block; flex-shrink: 0; }
     .pub-nav { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; }
     .nav-group { display: flex; align-items: center; gap: 16px; }
@@ -75,7 +92,7 @@
     .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
     .step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #FAFAF9; border: 1px solid #ECECE9; font-size: 13px; }
     .step-row + .step-row { margin-top: 8px; }
-    section.band { padding: 60px 0; border-top: 1px solid var(--border); }
+    section.band { padding: 60px 0; border-top: 1px solid var(--border); content-visibility: auto; contain-intrinsic-size: 0 380px; }
     section.band-white { background: var(--surface); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -138,13 +155,8 @@
 <div id="publicShell">
   <header class="pub-header">
     <div class="container pub-nav">
-      <button class="brand" data-go="landing">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#18181B"></rect>
-          <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
-          <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
-          <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
-        </svg>
+      <button type="button" class="brand" data-go="landing" aria-label="LeadForge home">
+        <img src="./logo-mark.png" alt="LeadForge logo" width="24" height="24" class="logo-img" decoding="async" />
         <span>LeadForge</span>
       </button>
       <div class="nav-group">
@@ -235,12 +247,7 @@
     <div class="auth-wrap">
       <div class="card" style="display:grid;gap:18px;">
         <div>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
-            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
-            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
-            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
-          </svg>
+          <img src="./logo-mark.png" alt="LeadForge logo" width="28" height="28" class="logo-img-lg" loading="lazy" decoding="async" />
           <h1 style="font-size:21px;margin:12px 0 4px;letter-spacing:-0.02em;">Log in to LeadForge</h1>
           <p style="font-size:13px;color:var(--muted);margin:0;">Access your leads, clarity brief, and outreach queue.</p>
         </div>
@@ -277,12 +284,7 @@
     <div class="auth-wrap">
       <div class="card" style="display:grid;gap:18px;">
         <div>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
-            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
-            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
-            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
-          </svg>
+          <img src="./logo-mark.png" alt="LeadForge logo" width="28" height="28" class="logo-img-lg" loading="lazy" decoding="async" />
           <h1 style="font-size:21px;margin:12px 0 4px;letter-spacing:-0.02em;">Create your account</h1>
           <p style="font-size:13px;color:var(--muted);margin:0;">Includes <strong>10 free leads</strong> after signup, plus a quick 6-question brief.</p>
         </div>
@@ -343,12 +345,7 @@
   <header class="pub-header">
     <div class="container pub-nav" style="max-width:740px;">
       <div class="brand">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#18181B"></rect>
-          <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
-          <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
-          <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
-        </svg>
+        <img src="./logo-mark.png" alt="LeadForge logo" width="24" height="24" class="logo-img" loading="lazy" decoding="async" />
         <span>LeadForge Setup</span>
       </div>
       <button class="nav-link" id="onboardLogout">Log out</button>
@@ -379,12 +376,7 @@
     <div>
       <div class="sidebar-top">
         <div class="brand">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect width="24" height="24" rx="6" fill="#18181B"></rect>
-            <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF"></rect>
-            <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8"></rect>
-            <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD"></rect>
-          </svg>
+          <img src="./logo-mark.png" alt="LeadForge logo" width="24" height="24" class="logo-img" loading="lazy" decoding="async" />
           <div>
             <div style="font-size:14px;font-weight:600;line-height:1.1;">LeadForge</div>
             <div style="font-size:11px;color:var(--muted);font-weight:400;" id="sidePlanLabel">Free plan</div>
@@ -428,7 +420,7 @@
   <main class="app-main" id="appMain"></main>
 </div>
 
-<script src="./firebase-config.js"></script>
+<script src="./firebase-config.js" async></script>
 <script>
 (() => {
   /* ==================== STATIC CATALOGS ==================== */
@@ -1457,6 +1449,7 @@
   routeApp();
 
   /* ==================== OPTIONAL FIREBASE RUNTIME BRIDGE ==================== */
+  window.addEventListener("load", () => {
   const fbCfg = window.LEADFORGE_FIREBASE_CONFIG || {};
   const fbActive = Boolean(fbCfg.apiKey && fbCfg.authDomain && fbCfg.projectId && fbCfg.appId);
   if (fbActive) {
@@ -1528,6 +1521,7 @@
       document.getElementById("signupGoogleBtn")?.addEventListener("click", () => handleGoogle("signupErr"));
     }).catch(() => {});
   }
+  });
 })();
 </script>
 </body>

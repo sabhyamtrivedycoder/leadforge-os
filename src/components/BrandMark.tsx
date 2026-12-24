@@ -1,18 +1,14 @@
+/* eslint-disable @next/next/no-img-element */
 export function BrandMark({ size = 24 }: { size?: number }) {
   return (
-    <svg
+    <img
+      src="/logo-mark.png"
+      alt="LeadForge logo"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <rect width="24" height="24" rx="6" fill="#18181B" />
-      <rect x="6" y="7" width="12" height="2.4" rx="1.2" fill="#FFFFFF" />
-      <rect x="6" y="11" width="8.5" height="2.4" rx="1.2" fill="#D4D4D8" />
-      <rect x="6" y="15" width="5" height="2.4" rx="1.2" fill="#93C5FD" />
-    </svg>
+      className="rounded-md block shrink-0"
+      decoding="async"
+    />
   );
 }
 
