@@ -102,6 +102,7 @@ function CheckoutInner() {
   const [error, setError] = useState<string | null>(null);
   const [razorpayConfigured, setRazorpayConfigured] = useState(false);
   const [razorpayMode, setRazorpayMode] = useState<"live" | "test" | "unconfigured">("unconfigured");
+  const [sandboxAllowed, setSandboxAllowed] = useState(false);
   const [receipt, setReceipt] = useState<{
     invoice: InvoiceRow;
     displayAmount: string;
@@ -127,6 +128,10 @@ function CheckoutInner() {
       setInvoices(inv.invoices || []);
       setRazorpayConfigured(Boolean(inv.razorpayConfigured));
       setRazorpayMode(inv.razorpayMode || "unconfigured");
+      setSandboxAllowed(Boolean(inv.sandboxAllowed));
+      if (!inv.sandboxAllowed) {
+        setPaymentMethod("razorpay_upi");
+      }
     }
   }, []);
 
@@ -266,11 +271,15 @@ function CheckoutInner() {
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border ${
               razorpayConfigured
                 ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
-                : "bg-[#FAFAF9] border-[#E6E5E1] text-[#52525B]"
+                : "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            {razorpayConfigured ? `Razorpay ${razorpayMode} ready` : "Sandbox mode (add Razorpay keys)"}
+            {razorpayConfigured
+              ? razorpayMode === "live"
+                ? "Razorpay live secured"
+                : "Razorpay test mode"
+              : "Gateway keys missing"}
           </span>
           <Link href="/pricing" className="text-[13px] text-[#1D4ED8] hover:underline font-medium">
             Back to pricing
@@ -368,35 +377,37 @@ function CheckoutInner() {
             <label className="block text-[12px] font-medium text-[#3F3F46]">
               Payment Method (PCI-Safe)
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[
-                {
-                  id: "razorpay_upi" as const,
-                  label: "Razorpay (UPI / Cards / NetBanking)",
-                  desc: razorpayConfigured
+            <div className={`grid grid-cols-1 ${sandboxAllowed ? "sm:grid-cols-2" : ""} gap-2`}>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("razorpay_upi")}
+                className={`p-3 rounded-lg border text-left cursor-pointer ${
+                  paymentMethod === "razorpay_upi"
+                    ? "border-[#18181B] bg-[#FAFAF9]"
+                    : "border-[#E6E5E1] bg-white"
+                }`}
+              >
+                <div className="text-[12px] font-semibold">Razorpay (UPI / Cards / NetBanking)</div>
+                <div className="text-[11px] text-[#52525B]">
+                  {razorpayConfigured
                     ? `Opens Razorpay ${razorpayMode} checkout`
-                    : "Falls back to sandbox until keys are added",
-                },
-                {
-                  id: "sandbox_test" as const,
-                  label: "Sandbox Test Upgrade",
-                  desc: "Instant local test upgrade (no charge)",
-                },
-              ].map((m) => (
+                    : "Add Razorpay keys in server environment to activate"}
+                </div>
+              </button>
+              {sandboxAllowed && (
                 <button
-                  key={m.id}
                   type="button"
-                  onClick={() => setPaymentMethod(m.id)}
+                  onClick={() => setPaymentMethod("sandbox_test")}
                   className={`p-3 rounded-lg border text-left cursor-pointer ${
-                    paymentMethod === m.id
+                    paymentMethod === "sandbox_test"
                       ? "border-[#18181B] bg-[#FAFAF9]"
                       : "border-[#E6E5E1] bg-white"
                   }`}
                 >
-                  <div className="text-[12px] font-semibold">{m.label}</div>
-                  <div className="text-[11px] text-[#52525B]">{m.desc}</div>
+                  <div className="text-[12px] font-semibold">Local Test Upgrade</div>
+                  <div className="text-[11px] text-[#52525B]">Dev-only upgrade (no charge)</div>
                 </button>
-              ))}
+              )}
             </div>
           </div>
 
@@ -462,9 +473,7 @@ function CheckoutInner() {
             <CreditCard className="w-4 h-4" />
             {submitting
               ? "Opening Razorpay..."
-              : paymentMethod === "razorpay_upi" && razorpayConfigured
-                ? `Pay with Razorpay (${summary.displayAmount})`
-                : `Complete Order (${summary.displayAmount})`}
+              : `Pay with Razorpay (${summary.displayAmount})`}
           </button>
         </form>
 
