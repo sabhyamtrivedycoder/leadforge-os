@@ -20,6 +20,18 @@ function toPlainObject(row: Record<string, unknown> | undefined): RowObject | un
   return { ...row };
 }
 
+function ensureMigrations(db: DatabaseSync): void {
+  const cols = db.prepare("PRAGMA table_info(invoices)").all() as Array<{ name?: string }>;
+  const names = new Set(cols.map((c) => String(c.name || "")));
+  if (!names.has("gateway_order_id")) {
+    db.exec("ALTER TABLE invoices ADD COLUMN gateway_order_id TEXT");
+  }
+  if (!names.has("gateway_payment_id")) {
+    db.exec("ALTER TABLE invoices ADD COLUMN gateway_payment_id TEXT");
+  }
+  db.exec("CREATE INDEX IF NOT EXISTS idx_invoices_gateway_order ON invoices(gateway_order_id)");
+}
+
 export function getDb(): DatabaseSync {
   if (!dbInstance) {
     const dbPath = getDbPath();
@@ -29,9 +41,11 @@ export function getDb(): DatabaseSync {
     }
     dbInstance = new DatabaseSync(dbPath);
     dbInstance.exec(SCHEMA_SQL);
+    ensureMigrations(dbInstance);
     initialized = true;
   } else if (!initialized) {
     dbInstance.exec(SCHEMA_SQL);
+    ensureMigrations(dbInstance);
     initialized = true;
   }
   return dbInstance;

@@ -421,6 +421,7 @@
 </div>
 
 <script src="./firebase-config.js" async></script>
+<script src="./razorpay-config.js" async></script>
 <script>
 (() => {
   /* ==================== STATIC CATALOGS ==================== */
@@ -1453,18 +1454,35 @@
       const selSlug = window.__checkoutPlan === "pro" ? "pro" : "starter";
       const planObj = PLANS.find((p) => p.slug === selSlug) || PLANS[1];
       let interval = "monthly";
-      let currency = "USD";
-      let method = "sandbox_test";
+      let currency = "INR";
+      let method = "razorpay_upi";
+
+      const getSafeRazorpayLink = (slug, iv) => {
+        const cfg = window.LEADFORGE_RAZORPAY_CONFIG || {};
+        const links = cfg.paymentLinks || {};
+        const raw = String(links[`${slug}_${iv}`] || "").trim();
+        if (!raw) return "";
+        try {
+          const parsed = new URL(raw);
+          const host = parsed.hostname.toLowerCase();
+          const okHost = host === "rzp.io" || host.endsWith(".razorpay.com") || host === "razorpay.com";
+          return parsed.protocol === "https:" && okHost ? parsed.toString() : "";
+        } catch {
+          return "";
+        }
+      };
 
       const renderCheckout = () => {
         const months = interval === "annual" ? 12 : 1;
         const disc = interval === "annual" ? 0.8 : 1;
         const usd = Math.round(planObj.price * months * disc * 100) / 100;
         const amtLabel = currency === "INR" ? `INR ${Math.round(usd * 84).toLocaleString("en-IN")}` : `$${usd.toFixed(2)}`;
+        const liveLink = getSafeRazorpayLink(planObj.slug, interval);
+        const willOpenLive = method === "razorpay_upi" && Boolean(liveLink);
         main.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
             <div>
-              <div class="eyebrow mono">Checkout</div>
+              <div class="eyebrow mono">Razorpay Checkout</div>
               <h1 style="font-size:23px;margin:2px 0 0;letter-spacing:-0.02em;">Upgrade to ${esc(planObj.name)}</h1>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="backBillingBtn">Back to plans</button>
@@ -1483,17 +1501,16 @@
                 <div>
                   <label class="field" for="chkCurrency">Currency</label>
                   <select id="chkCurrency">
-                    <option value="USD" ${currency === "USD" ? "selected" : ""}>USD ($)</option>
                     <option value="INR" ${currency === "INR" ? "selected" : ""}>INR (Rs)</option>
+                    <option value="USD" ${currency === "USD" ? "selected" : ""}>USD ($)</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label class="field" for="chkMethod">Payment method</label>
                 <select id="chkMethod">
+                  <option value="razorpay_upi" ${method === "razorpay_upi" ? "selected" : ""}>Razorpay (UPI / Cards / NetBanking)</option>
                   <option value="sandbox_test" ${method === "sandbox_test" ? "selected" : ""}>Sandbox test checkout (no charge)</option>
-                  <option value="stripe_card" ${method === "stripe_card" ? "selected" : ""}>Card via Stripe hosted checkout</option>
-                  <option value="razorpay_upi" ${method === "razorpay_upi" ? "selected" : ""}>UPI / Card via Razorpay</option>
                 </select>
               </div>
               <div>
@@ -1505,29 +1522,35 @@
                 <input id="chkEmail" type="email" required value="${esc(u.email)}" />
               </div>
               <div>
-                <label class="field" for="chkTax">Company / GST / Tax ID (optional)</label>
+                <label class="field" for="chkTax">Company / GSTIN (optional)</label>
                 <input id="chkTax" placeholder="Optional for receipt" />
               </div>
               <div class="alert alert-info">
-                For your safety, raw card numbers, CVVs, and UPI PINs are never collected on this page. Live charges run only through hosted Stripe/Razorpay gateways; sandbox mode completes immediately without charging a real card.
+                For your safety, raw card numbers, CVVs, and UPI PINs are never collected on this page. ${willOpenLive ? "Clicking Pay opens Razorpay's official hosted checkout page." : "Until your Razorpay Payment Link is added, checkout runs in sandbox test mode with no real charge."}
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Complete Order (${esc(amtLabel)})</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">${willOpenLive ? `Pay with Razorpay (${esc(amtLabel)})` : `Complete Order (${esc(amtLabel)})`}</button>
             </form>
             <div class="card" style="display:grid;gap:12px;font-size:13px;">
               <strong style="font-size:14px;">Order Summary</strong>
               <div style="display:flex;justify-content:space-between;"><span>${esc(planObj.name)} plan (${months} mo)</span><span class="mono">${planObj.limit.toLocaleString()} leads</span></div>
               ${interval === "annual" ? `<div style="display:flex;justify-content:space-between;color:var(--emerald);"><span>Annual discount</span><span class="mono">-20%</span></div>` : ""}
               <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #ECECE9;font-size:16px;font-weight:600;"><span>Total due</span><span class="mono">${esc(amtLabel)}</span></div>
-              <div style="font-size:12px;color:var(--muted);">Instant invoice receipt generated after confirmation.</div>
+              <div style="font-size:12px;color:var(--muted);">${willOpenLive ? "Secured by Razorpay hosted checkout (UPI, Cards, NetBanking)." : "Instant sandbox invoice receipt generated after confirmation."}</div>
             </div>
           </div>
         `;
         main.querySelector("#backBillingBtn").onclick = () => { activeTab = "billing"; renderAppTab("billing"); };
         main.querySelector("#chkInterval").onchange = (e) => { interval = e.target.value; renderCheckout(); };
         main.querySelector("#chkCurrency").onchange = (e) => { currency = e.target.value; renderCheckout(); };
-        main.querySelector("#chkMethod").onchange = (e) => { method = e.target.value; };
+        main.querySelector("#chkMethod").onchange = (e) => { method = e.target.value; renderCheckout(); };
         main.querySelector("#chkForm").onsubmit = (e) => {
           e.preventDefault();
+          if (method === "razorpay_upi" && liveLink) {
+            window.open(liveLink, "_blank", "noopener,noreferrer");
+            const box = main.querySelector("#chkReceiptBox");
+            box.innerHTML = `<div class="alert alert-info" style="margin-bottom:16px;">Razorpay checkout opened in a new tab for <strong>${esc(planObj.name)} (${esc(amtLabel)})</strong>. Complete your UPI, card, or netbanking payment there to receive your Razorpay receipt.</div>`;
+            return;
+          }
           const s = loadStore();
           const usr = s.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
           if (!usr) return;

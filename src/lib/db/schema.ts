@@ -82,11 +82,14 @@ CREATE TABLE IF NOT EXISTS invoices (
   company_tax_id TEXT NOT NULL DEFAULT '',
   idempotency_key TEXT NOT NULL UNIQUE,
   gateway_mode TEXT NOT NULL CHECK (gateway_mode IN ('sandbox', 'stripe', 'razorpay')),
+  gateway_order_id TEXT,
+  gateway_payment_id TEXT,
   status TEXT NOT NULL CHECK (status IN ('paid_sandbox', 'pending_gateway', 'paid_live', 'failed')),
   created_at TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_invoices_user ON invoices(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_invoices_gateway_order ON invoices(gateway_order_id);
 
 CREATE TABLE IF NOT EXISTS processed_webhooks (
   event_id TEXT PRIMARY KEY,

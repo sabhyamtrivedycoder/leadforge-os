@@ -1,5 +1,7 @@
+import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { calculateServerOrderAmount } from "@/lib/pricing";
+import { verifyRazorpayPaymentSignature } from "@/lib/razorpay";
 
 describe("Server-Side Payment Pricing & Discount Integrity", () => {
   it("computes exact monthly USD amounts from plan catalog", () => {
@@ -28,5 +30,53 @@ describe("Server-Side Payment Pricing & Discount Integrity", () => {
     const weird = calculateServerOrderAmount("hacked_unlimited", "monthly", "USD");
     expect(weird.plan.slug).toBe("free");
     expect(weird.plan.leadLimit).toBe(10);
+  });
+});
+
+describe("Razorpay HMAC-SHA256 Payment Signature Verification", () => {
+  const testSecret = "rzp_test_unit_secret_only";
+  const orderId = "order_LfTest000001";
+  const paymentId = "pay_LfTest000001";
+  const validSig = crypto
+    .createHmac("sha256", testSecret)
+    .update(`${orderId}|${paymentId}`)
+    .digest("hex");
+
+  it("accepts a valid Razorpay signature", () => {
+    expect(
+      verifyRazorpayPaymentSignature({
+        orderId,
+        paymentId,
+        signature: validSig,
+        secret: testSecret,
+      })
+    ).toBe(true);
+  });
+
+  it("rejects tampered payment IDs, wrong secrets, and malformed inputs", () => {
+    expect(
+      verifyRazorpayPaymentSignature({
+        orderId,
+        paymentId: "pay_tampered",
+        signature: validSig,
+        secret: testSecret,
+      })
+    ).toBe(false);
+    expect(
+      verifyRazorpayPaymentSignature({
+        orderId,
+        paymentId,
+        signature: validSig,
+        secret: "wrong_secret",
+      })
+    ).toBe(false);
+    expect(
+      verifyRazorpayPaymentSignature({
+        orderId,
+        paymentId,
+        signature: "",
+        secret: testSecret,
+      })
+    ).toBe(false);
   });
 });

@@ -6,24 +6,63 @@ import { verifyWebhookSignature } from "@/lib/security/crypto";
 
 export const dynamic = "force-dynamic";
 
+interface RazorpayWebhookPayload {
+  event?: string;
+  payload?: {
+    payment?: {
+      entity?: {
+        id?: string;
+        order_id?: string;
+        amount?: number;
+        currency?: string;
+        status?: string;
+        notes?: Record<string, string>;
+      };
+    };
+    order?: {
+      entity?: {
+        id?: string;
+        amount?: number;
+        currency?: string;
+        status?: string;
+        notes?: Record<string, string>;
+      };
+    };
+  };
+  id?: string;
+  userId?: string;
+  planSlug?: string;
+  invoiceId?: string;
+}
+
+interface InvoiceRow {
+  id: string;
+  user_id: string;
+  plan_slug: string;
+  currency: string;
+  amount_cents: number;
+  status: string;
+}
+
 /**
- * Signed payment gateway webhook receiver (Stripe & Razorpay compatible).
- * Enforces HMAC-SHA256 verification (timingSafeEqual) and replay protection
- * via processed_webhooks table. Never upgrades a plan on unsigned payloads.
+ * Signed payment gateway webhook receiver (Razorpay primary, Stripe compatible).
+ * Enforces HMAC-SHA256 verification (timingSafeEqual), amount/currency matching
+ * against the server invoice record, and replay protection via processed_webhooks.
+ * Never upgrades a plan on unsigned payloads.
  */
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const provider = req.headers.get("x-razorpay-signature") ? "razorpay" : "stripe";
 
   if (provider === "razorpay") {
-    const secret = process.env.RAZORPAY_WEBHOOK_SECRET || "";
-    const sig = req.headers.get("x-razorpay-signature") || "";
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || "";
+    const sig = req.headers.get("x-razorpay-signature")?.trim() || "";
     if (!secret || !sig || !verifyWebhookSignature(rawBody, secret, sig)) {
       return NextResponse.json({ error: "Invalid Razorpay webhook signature." }, { status: 401 });
     }
   } else {
-    const secret = process.env.STRIPE_WEBHOOK_SECRET || "";
-    const sigHeader = req.headers.get("stripe-signature") || "";
+    const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
+    const sigHeader = req.headers.get("stripe-signature")?.trim() || "";
     if (!secret || !sigHeader) {
       return NextResponse.json({ error: "Invalid Stripe webhook signature." }, { status: 401 });
     }
@@ -49,15 +88,19 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  let event: { id?: string; event?: string; userId?: string; planSlug?: string; invoiceId?: string };
+  let event: RazorpayWebhookPayload;
   try {
     event = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const eventId = event.id || crypto.createHash("sha256").update(rawBody).digest("hex");
-  const alreadyProcessed = queryOne("SELECT event_id FROM processed_webhooks WHERE event_id = ?", [eventId]);
+  const headerEventId = req.headers.get("x-razorpay-event-id")?.trim();
+  const eventId =
+    headerEventId || event.id || crypto.createHash("sha256").update(rawBody).digest("hex");
+  const alreadyProcessed = queryOne("SELECT event_id FROM processed_webhooks WHERE event_id = ?", [
+    eventId,
+  ]);
   if (alreadyProcessed) {
     return NextResponse.json({ received: true, replayIgnored: true });
   }
@@ -69,6 +112,57 @@ export async function POST(req: NextRequest) {
     now,
   ]);
 
+  if (provider === "razorpay") {
+    const paymentEntity = event.payload?.payment?.entity;
+    const orderEntity = event.payload?.order?.entity;
+    const orderId = paymentEntity?.order_id || orderEntity?.id;
+    const paymentId = paymentEntity?.id || null;
+    const paidAmount = paymentEntity?.amount ?? orderEntity?.amount;
+    const paidCurrency = (paymentEntity?.currency ?? orderEntity?.currency ?? "").toUpperCase();
+
+    if (event.event === "payment.captured" || event.event === "order.paid") {
+      if (!orderId) {
+        return NextResponse.json({ received: true, ignored: "missing_order_id" });
+      }
+      const invoice = queryOne<InvoiceRow>(
+        "SELECT id, user_id, plan_slug, currency, amount_cents, status FROM invoices WHERE gateway_order_id = ? AND gateway_mode = 'razorpay'",
+        [orderId]
+      );
+      if (!invoice) {
+        return NextResponse.json({ received: true, ignored: "invoice_not_found" });
+      }
+      // Strictly verify paid amount & currency match the server-created invoice
+      if (
+        typeof paidAmount !== "number" ||
+        paidAmount !== invoice.amount_cents ||
+        paidCurrency !== invoice.currency.toUpperCase()
+      ) {
+        return NextResponse.json({ error: "Paid amount or currency mismatch." }, { status: 400 });
+      }
+      if (invoice.status !== "paid_live") {
+        execute(
+          "UPDATE invoices SET status = 'paid_live', gateway_payment_id = COALESCE(?, gateway_payment_id) WHERE id = ?",
+          [paymentId, invoice.id]
+        );
+        if (invoice.plan_slug === "starter" || invoice.plan_slug === "pro") {
+          changeUserPlan(invoice.user_id, invoice.plan_slug);
+        }
+      }
+      return NextResponse.json({ received: true, upgraded: invoice.status !== "paid_live" });
+    }
+
+    if (event.event === "payment.failed" && orderId) {
+      execute(
+        "UPDATE invoices SET status = 'failed' WHERE gateway_order_id = ? AND status = 'pending_gateway'",
+        [orderId]
+      );
+      return NextResponse.json({ received: true, markedFailed: true });
+    }
+
+    return NextResponse.json({ received: true });
+  }
+
+  // Fallback Stripe compatibility path
   if (event.userId && (event.planSlug === "starter" || event.planSlug === "pro")) {
     changeUserPlan(event.userId, event.planSlug);
     if (event.invoiceId) {
