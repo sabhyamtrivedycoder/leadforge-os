@@ -1630,14 +1630,16 @@
             profile: null,
             createdAt: now,
           };
-          await fbDb.setDoc(userRef, profileData);
-          await fbDb.setDoc(fbDb.doc(db, "users", fbUser.uid, "usage", uid("usg")), {
+          const batch = fbDb.writeBatch(db);
+          batch.set(userRef, profileData);
+          batch.set(fbDb.doc(db, "users", fbUser.uid, "usage", uid("usg")), {
             type: "free_grant",
             delta: 10,
             balance: 10,
             note: "Welcome grant: 10 free leads after signup",
             at: now,
           });
+          await batch.commit();
         } else {
           profileData = { id: fbUser.uid, ...snap.data() };
         }
