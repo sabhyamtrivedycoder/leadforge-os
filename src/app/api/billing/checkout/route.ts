@@ -8,6 +8,7 @@ import {
   createRazorpayOrder,
   getRazorpayPublicKeyId,
   isRazorpayConfigured,
+  RazorpayApiError,
 } from "@/lib/razorpay";
 import { createId, createIdempotencyKey } from "@/lib/security/crypto";
 import { enforceRouteRateLimit } from "@/lib/security/http-guard";
@@ -211,7 +212,8 @@ export async function POST(req: NextRequest) {
       };
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to initialize Razorpay order.";
-      return NextResponse.json({ error: msg }, { status: 502 });
+      const status = err instanceof RazorpayApiError ? err.statusCode : 500;
+      return NextResponse.json({ error: msg }, { status });
     }
   }
 

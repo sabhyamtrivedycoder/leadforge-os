@@ -1,5 +1,14 @@
 import crypto from "node:crypto";
 
+export class RazorpayApiError extends Error {
+  statusCode: number;
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.name = "RazorpayApiError";
+    this.statusCode = statusCode;
+  }
+}
+
 export interface RazorpayOrderResult {
   id: string;
   amount: number;
@@ -68,7 +77,7 @@ export async function createRazorpayOrder(params: {
         typeof errBody?.error?.description === "string"
           ? errBody.error.description
           : `Razorpay order creation failed (HTTP ${res.status}).`;
-      throw new Error(desc);
+      throw new RazorpayApiError(desc, res.status === 401 ? 401 : 502);
     }
 
     const data = (await res.json()) as Partial<RazorpayOrderResult>;
