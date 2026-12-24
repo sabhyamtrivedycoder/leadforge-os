@@ -39,5 +39,5 @@ COPY --from=builder --chown=node:node /app/package.json ./package.json
 COPY --from=builder --chown=node:node /app/next.config.ts ./next.config.ts
 
 USER node
-EXPOSE 3000
-CMD ["npm", "run", "start"]
+EXPOSE 3000 10000
+CMD ["sh", "-c", "exec ./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}"]
