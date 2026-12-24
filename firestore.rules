@@ -1,40 +1,463 @@
 rules_version = '2';
 
-// Hardened Firestore Security Rules for LeadForge
-// Enforces strict per-user ownership and blocks client-side quota/role tampering.
+// ===============================================================
+// Assumed Data Model (LeadForge SaaS)
+// ===============================================================
+//
+// Authentication: Firebase Auth (Email/Password or Google Sign-In).
+// All data is strictly private per authenticated user. No public reads.
+//
+// Collection: users
+// Document ID: {userId} (must equal request.auth.uid)
+// Fields:
+//   - id: string (required, immutable, equals userId, 1..128 chars)
+//   - name: string (required, 1..120 chars, non-whitespace)
+//   - email: string (required, immutable on client update, valid email, <= 254 chars,
+//       must match request.auth.token.email case-insensitively on create when present)
+//   - role: string (required, immutable on client update, 'user' only on create,
+//       enum ['user', 'admin'])
+//   - planSlug: string (required, immutable on client update, 'free' only on create,
+//       enum ['free', 'starter', 'pro'])
+//   - quotaLimit: int (required, immutable on client update, 10 only on create,
+//       0..100000)
+//   - leadsUsed: int (required, 0 only on create, 0..quotaLimit, on update either
+//       unchanged or incremented by exactly +1 in isolation up to resource.data.quotaLimit)
+//   - onboardingCompleted: bool (required)
+//   - profile: map or null (required, null or strict clarity-brief map)
+//       - offeringType: string (required, 1..80 chars, non-whitespace)
+//       - offering: string (required, 1..1000 chars, non-whitespace)
+//       - category: string (required, 10-category enum)
+//       - idealCustomer: string (required, 1..500 chars, non-whitespace)
+//       - location: string (required, 1..160 chars, non-whitespace)
+//       - ticketSize: string (optional, 0..80 chars)
+//       - sources: list<string> (required, 1..5 items, enum subset)
+//       - signals: list<string> (required, 1..10 items, each 1..120 chars, non-whitespace)
+//       - mode: string (required, enum ['manual', 'semi_auto', 'auto'])
+//   - createdAt: string (required, immutable, ISO 8601 format, <= 40 chars)
+//       Note: format-only validation; consider migrating to Firestore timestamp
+//       for logical date integrity.
+//
+// Subcollection: users/{userId}/leads
+// Document ID: {leadId} (1..128 chars)
+// Fields:
+//   - company: string (required, 1..160 chars, non-whitespace)
+//   - id: string (optional, immutable, equals leadId, 1..128 chars)
+//   - userId: string (optional, immutable, equals userId)
+//   - url: string (optional, empty or http(s):// URL, <= 500 chars)
+//   - contact: string (optional, <= 120 chars)
+//   - email: string (optional, empty or valid email, <= 254 chars)
+//   - phone: string (optional, <= 40 chars)
+//   - location: string (optional, <= 160 chars)
+//   - category: string (optional, 10-category enum)
+//   - mode: string (optional, enum ['manual', 'semi_auto', 'auto'])
+//   - stage: string (optional, 9-stage LeadStage enum)
+//   - source: string (optional, <= 80 chars)
+//   - signals: list<string> (optional, 0..10 items, each 1..120 chars)
+//   - score: number (optional, 0..100)
+//   - draft: string (optional, <= 5000 chars)
+//   - notes: string (optional, <= 2000 chars)
+//   - createdAt: string (optional, immutable, ISO 8601 format, <= 40 chars)
+//   - updatedAt: string (optional, ISO 8601 format, <= 40 chars)
+//
+// Subcollection: users/{userId}/usage
+// Document ID: {eventId} (1..128 chars)
+// Access: owner read and create (append-only); update and delete denied.
+// Fields:
+//   - type: string (required, enum ['free_grant', 'lead_used'])
+//   - delta: int (required, 10 for 'free_grant', -1 for 'lead_used')
+//   - balance: int (required, 0..100000, matches post-write remaining quota)
+//   - note: string (required, 1..240 chars, non-whitespace)
+//   - at: string (required, ISO 8601 format, <= 40 chars)
+//   - id: string (optional, equals eventId, 1..128 chars)
+//   - userId: string (optional, equals userId)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase Auth user
+    function isAuthenticated() {
       return request.auth != null;
     }
 
+    // Check if the authenticated user owns the path scoped by userId
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // User profile & clarity brief (role & quota fields cannot be self-elevated from client)
+    // Verify userId field matches authenticated user on create if present
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    // Verify userId field is not modified on update if present
+    function uidNotModified() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == resource.data.userId;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate only explicitly allowed fields exist on the resulting document
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate specified fields have not been added, removed, or modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length on a field of a given map
+    function validMapString(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate required non-whitespace string field on a given map
+    function validRequiredTrimmedString(data, field, minLen, maxLen) {
+      return validMapString(data, field, minLen, maxLen) &&
+        data[field].trim().size() >= 1;
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function validOptionalMapString(data, field, minLen, maxLen) {
+      return !(field in data) || validMapString(data, field, minLen, maxLen);
+    }
+
+    // Validate email format and maximum RFC length
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Verify email matches the signed Firebase Auth token email when available
+    function emailMatchesAuthToken(email) {
+      return !('email' in request.auth.token) ||
+        !(request.auth.token.email is string) ||
+        email.lower() == request.auth.token.email.lower();
+    }
+
+    // Validate HTTP or HTTPS URL format (no whitespace, non-empty host) with length bound
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        url.matches("^https?://[^\\s/]+[^\\s]*$");
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    // Validates format only, not calendar validity.
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?$");
+    }
+
+    // Deep array element check helper (short-circuits when index is out of bounds)
+    function isValidStringAt(items, idx, maxLen) {
+      return items.size() <= idx ||
+        (items[idx] is string &&
+          items[idx].size() > 0 &&
+          items[idx].size() <= maxLen &&
+          items[idx].trim().size() > 0);
+    }
+
+    // Deep validation for a list of up to 10 non-empty bounded strings
+    function isValidBoundedStringList10(items, maxItemLen) {
+      return items is list &&
+        items.size() <= 10 &&
+        isValidStringAt(items, 0, maxItemLen) &&
+        isValidStringAt(items, 1, maxItemLen) &&
+        isValidStringAt(items, 2, maxItemLen) &&
+        isValidStringAt(items, 3, maxItemLen) &&
+        isValidStringAt(items, 4, maxItemLen) &&
+        isValidStringAt(items, 5, maxItemLen) &&
+        isValidStringAt(items, 6, maxItemLen) &&
+        isValidStringAt(items, 7, maxItemLen) &&
+        isValidStringAt(items, 8, maxItemLen) &&
+        isValidStringAt(items, 9, maxItemLen);
+    }
+
+    // Allowed LeadForge industry categories
+    function isValidCategory(category) {
+      return category in [
+        'local_smb',
+        'b2b_saas',
+        'ecommerce_d2c',
+        'agencies',
+        'real_estate',
+        'startups_funded',
+        'enterprise_public',
+        'recruiting_tech',
+        'creators_influencers',
+        'hospitality_luxury'
+      ];
+    }
+
+    // Allowed LeadForge automation modes
+    function isValidMode(mode) {
+      return mode in ['manual', 'semi_auto', 'auto'];
+    }
+
+    // Allowed LeadForge pipeline stages
+    function isValidStage(stage) {
+      return stage in [
+        'discovered',
+        'audited',
+        'qualified',
+        'pending_approval',
+        'approved',
+        'sequenced',
+        'replied',
+        'won',
+        'suppressed'
+      ];
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    // Validate the optional onboarding clarity brief map
+    function isValidProfile(profile) {
+      return profile is map &&
+        profile.keys().hasOnly([
+          'offeringType',
+          'offering',
+          'category',
+          'idealCustomer',
+          'location',
+          'ticketSize',
+          'sources',
+          'signals',
+          'mode'
+        ]) &&
+        profile.keys().hasAll([
+          'offeringType',
+          'offering',
+          'category',
+          'idealCustomer',
+          'location',
+          'sources',
+          'signals',
+          'mode'
+        ]) &&
+        validRequiredTrimmedString(profile, 'offeringType', 1, 80) &&
+        validRequiredTrimmedString(profile, 'offering', 1, 1000) &&
+        isValidCategory(profile.category) &&
+        validRequiredTrimmedString(profile, 'idealCustomer', 1, 500) &&
+        validRequiredTrimmedString(profile, 'location', 1, 160) &&
+        validOptionalMapString(profile, 'ticketSize', 0, 80) &&
+        profile.sources is list &&
+        profile.sources.size() >= 1 &&
+        profile.sources.size() <= 5 &&
+        profile.sources.hasOnly(['hackernews', 'yc_oss', 'github', 'overpass', 'csv']) &&
+        isValidBoundedStringList10(profile.signals, 120) &&
+        profile.signals.size() >= 1 &&
+        isValidMode(profile.mode);
+    }
+
+    // Validate /users/{userId} full document schema
+    function isValidUser(data, userId) {
+      return userId.size() > 0 && userId.size() <= 128 &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'email',
+          'role',
+          'planSlug',
+          'quotaLimit',
+          'leadsUsed',
+          'onboardingCompleted',
+          'profile',
+          'createdAt'
+        ]) &&
+        data.keys().hasAll([
+          'id',
+          'name',
+          'email',
+          'role',
+          'planSlug',
+          'quotaLimit',
+          'leadsUsed',
+          'onboardingCompleted',
+          'profile',
+          'createdAt'
+        ]) &&
+        data.id is string && data.id == userId &&
+        validRequiredTrimmedString(data, 'name', 1, 120) &&
+        isValidEmail(data.email) &&
+        data.role in ['user', 'admin'] &&
+        data.planSlug in ['free', 'starter', 'pro'] &&
+        data.quotaLimit is int && data.quotaLimit >= 0 && data.quotaLimit <= 100000 &&
+        data.leadsUsed is int && data.leadsUsed >= 0 && data.leadsUsed <= data.quotaLimit &&
+        data.onboardingCompleted is bool &&
+        (data.profile == null || isValidProfile(data.profile)) &&
+        isValidDateString(data.createdAt);
+    }
+
+    // Allow profile/onboarding updates only when leadsUsed does not change
+    function isValidUserProfileUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'onboardingCompleted', 'profile']) &&
+        request.resource.data.leadsUsed == resource.data.leadsUsed;
+    }
+
+    // Allow incrementing leadsUsed by exactly +1 in isolation, up to quotaLimit
+    function isValidLeadConsumptionUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['leadsUsed']) &&
+        request.resource.data.leadsUsed == resource.data.leadsUsed + 1 &&
+        request.resource.data.leadsUsed <= resource.data.quotaLimit;
+    }
+
+    // Validate /users/{userId}/leads/{leadId} full document schema
+    function isValidLead(data, userId, leadId) {
+      return leadId.size() > 0 && leadId.size() <= 128 &&
+        data.keys().hasOnly([
+          'id',
+          'userId',
+          'company',
+          'url',
+          'contact',
+          'email',
+          'phone',
+          'location',
+          'category',
+          'mode',
+          'stage',
+          'source',
+          'signals',
+          'score',
+          'draft',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasAll(['company']) &&
+        validRequiredTrimmedString(data, 'company', 1, 160) &&
+        (!('id' in data) || (data.id is string && data.id == leadId)) &&
+        (!('userId' in data) || (data.userId is string && data.userId == userId)) &&
+        (!('url' in data) || (data.url is string && (data.url.size() == 0 || isValidUrl(data.url)))) &&
+        validOptionalMapString(data, 'contact', 0, 120) &&
+        (!('email' in data) || (data.email is string && (data.email.size() == 0 || isValidEmail(data.email)))) &&
+        validOptionalMapString(data, 'phone', 0, 40) &&
+        validOptionalMapString(data, 'location', 0, 160) &&
+        (!('category' in data) || isValidCategory(data.category)) &&
+        (!('mode' in data) || isValidMode(data.mode)) &&
+        (!('stage' in data) || isValidStage(data.stage)) &&
+        validOptionalMapString(data, 'source', 0, 80) &&
+        (!('signals' in data) || isValidBoundedStringList10(data.signals, 120)) &&
+        (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 100)) &&
+        validOptionalMapString(data, 'draft', 0, 5000) &&
+        validOptionalMapString(data, 'notes', 0, 2000) &&
+        (!('createdAt' in data) || isValidDateString(data.createdAt)) &&
+        (!('updatedAt' in data) || isValidDateString(data.updatedAt));
+    }
+
+    // Validate /users/{userId}/usage/{eventId} append-only ledger entry
+    function isValidUsageEvent(data, userId, eventId) {
+      let userPath = /databases/$(database)/documents/users/$(userId);
+      return eventId.size() > 0 && eventId.size() <= 128 &&
+        data.keys().hasOnly([
+          'id',
+          'userId',
+          'type',
+          'delta',
+          'balance',
+          'note',
+          'at'
+        ]) &&
+        data.keys().hasAll(['type', 'delta', 'balance', 'note', 'at']) &&
+        (!('id' in data) || (data.id is string && data.id == eventId)) &&
+        (!('userId' in data) || (data.userId is string && data.userId == userId)) &&
+        data.type in ['free_grant', 'lead_used'] &&
+        data.delta is int &&
+        data.balance is int && data.balance >= 0 && data.balance <= 100000 &&
+        validRequiredTrimmedString(data, 'note', 1, 240) &&
+        isValidDateString(data.at) &&
+        existsAfter(userPath) &&
+        (
+          (data.type == 'free_grant' &&
+            data.delta == 10 &&
+            data.balance == 10 &&
+            getAfter(userPath).data.planSlug == 'free' &&
+            getAfter(userPath).data.quotaLimit == 10 &&
+            getAfter(userPath).data.leadsUsed == 0) ||
+          (data.type == 'lead_used' &&
+            data.delta == -1 &&
+            getAfter(userPath).data.leadsUsed >= 1 &&
+            data.balance == getAfter(userPath).data.quotaLimit - getAfter(userPath).data.leadsUsed)
+        );
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Per-user root profile & quota state (strictly private; no self-elevation)
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create: if isOwner(userId)
-        && request.resource.data.role == 'user'
-        && request.resource.data.planSlug == 'free'
-        && request.resource.data.quotaLimit == 10
-        && request.resource.data.leadsUsed == 0;
-      allow update: if isOwner(userId)
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.quotaLimit == resource.data.quotaLimit
-        && request.resource.data.planSlug == resource.data.planSlug;
+
+      allow create: if isOwner(userId) &&
+        isValidUser(request.resource.data, userId) &&
+        request.resource.data.role == 'user' &&
+        request.resource.data.planSlug == 'free' &&
+        request.resource.data.quotaLimit == 10 &&
+        request.resource.data.leadsUsed == 0 &&
+        emailMatchesAuthToken(request.resource.data.email);
+
+      allow update: if isOwner(userId) &&
+        isValidUser(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged([
+          'id',
+          'email',
+          'role',
+          'planSlug',
+          'quotaLimit',
+          'createdAt'
+        ]) &&
+        (isValidUserProfileUpdate() || isValidLeadConsumptionUpdate());
+
+      // Prevent client-side deletion to preserve quota and usage integrity
       allow delete: if false;
 
-      // Per-user leads subcollection (strictly private)
+      // Per-user private leads subcollection (requires existing parent user doc)
       match /leads/{leadId} {
-        allow read, create, update, delete: if isOwner(userId);
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          uidUnchanged() &&
+          isValidLead(request.resource.data, userId, leadId) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+          uidNotModified() &&
+          isValidLead(request.resource.data, userId, leadId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']);
+
+        allow delete: if isOwner(userId);
       }
 
-      // Per-user credit usage ledger (append-only from allowed flows; no deletes/tampering)
+      // Per-user append-only credit usage ledger
       match /usage/{eventId} {
         allow read: if isOwner(userId);
-        allow create: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          uidUnchanged() &&
+          isValidUsageEvent(request.resource.data, userId, eventId);
+
         allow update, delete: if false;
       }
     }
