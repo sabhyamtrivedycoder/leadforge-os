@@ -68,6 +68,32 @@ CREATE TABLE IF NOT EXISTS usage_events (
 
 CREATE INDEX IF NOT EXISTS idx_usage_user ON usage_events(user_id, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS invoices (
+  id TEXT PRIMARY KEY,
+  invoice_number TEXT NOT NULL UNIQUE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_slug TEXT NOT NULL REFERENCES plans(slug),
+  billing_interval TEXT NOT NULL CHECK (billing_interval IN ('monthly', 'annual')),
+  currency TEXT NOT NULL CHECK (currency IN ('USD', 'INR')),
+  amount_cents INTEGER NOT NULL,
+  payment_method TEXT NOT NULL,
+  billing_name TEXT NOT NULL,
+  billing_email TEXT NOT NULL,
+  company_tax_id TEXT NOT NULL DEFAULT '',
+  idempotency_key TEXT NOT NULL UNIQUE,
+  gateway_mode TEXT NOT NULL CHECK (gateway_mode IN ('sandbox', 'stripe', 'razorpay')),
+  status TEXT NOT NULL CHECK (status IN ('paid_sandbox', 'pending_gateway', 'paid_live', 'failed')),
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_invoices_user ON invoices(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS processed_webhooks (
+  event_id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  processed_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS campaigns (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,

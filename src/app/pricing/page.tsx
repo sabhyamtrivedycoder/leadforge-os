@@ -159,20 +159,32 @@ export default function PricingPage() {
                 >
                   {p.slug === "free" ? "Start free (10 leads)" : `Sign up for ${p.name}`}
                 </Link>
-              ) : (
+              ) : p.slug === "free" ? (
                 <button
                   disabled={isCurrent || busyPlan === p.slug}
                   onClick={() => selectPlan(p.slug)}
-                  className={`py-2.5 rounded-md text-[13px] font-medium transition-colors cursor-pointer disabled:cursor-default ${
-                    isCurrent
-                      ? "bg-[#F2F2F0] text-[#71717A]"
-                      : p.highlighted
-                        ? "bg-[#18181B] text-white hover:bg-[#27272A]"
-                        : "border border-[#E6E5E1] text-[#18181B] hover:bg-[#F2F2F0]"
+                  className="py-2.5 rounded-md text-[13px] font-medium bg-[#F2F2F0] text-[#52525B]"
+                >
+                  {isCurrent ? "Active plan" : "Downgrade to Free"}
+                </button>
+              ) : isCurrent ? (
+                <button
+                  disabled
+                  className="py-2.5 rounded-md text-[13px] font-medium bg-[#F2F2F0] text-[#52525B]"
+                >
+                  Active plan
+                </button>
+              ) : (
+                <Link
+                  href={`/checkout?plan=${p.slug}`}
+                  className={`text-center py-2.5 rounded-md text-[13px] font-medium ${
+                    p.highlighted
+                      ? "bg-[#18181B] text-white hover:bg-[#27272A]"
+                      : "border border-[#E6E5E1] text-[#18181B] hover:bg-[#F2F2F0]"
                   }`}
                 >
-                  {isCurrent ? "Active plan" : busyPlan === p.slug ? "Updating..." : `Switch to ${p.name} (sandbox)`}
-                </button>
+                  Proceed to checkout
+                </Link>
               )}
             </div>
           );

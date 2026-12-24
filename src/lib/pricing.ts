@@ -80,3 +80,49 @@ export function getPlan(slug: string | null | undefined): PlanDefinition {
   if (slug && slug in PLAN_MAP) return PLAN_MAP[slug];
   return PLAN_MAP.free;
 }
+
+export type BillingInterval = "monthly" | "annual";
+export type BillingCurrency = "USD" | "INR";
+
+const USD_TO_INR_RATE = 84;
+
+/**
+ * Always compute checkout amounts strictly on the server from the plan catalog.
+ * NEVER trust a price or leadLimit sent by the client.
+ */
+export function calculateServerOrderAmount(
+  planSlug: string,
+  interval: BillingInterval,
+  currency: BillingCurrency
+): {
+  plan: PlanDefinition;
+  months: number;
+  discountPercent: number;
+  amountCents: number;
+  displayAmount: string;
+} {
+  const plan = getPlan(planSlug);
+  const months = interval === "annual" ? 12 : 1;
+  const discountPercent = interval === "annual" ? 20 : 0;
+  const usdTotal = plan.monthlyPriceUsd * months * (1 - discountPercent / 100);
+  const roundedUsd = Math.round(usdTotal * 100) / 100;
+
+  if (currency === "INR") {
+    const inrTotal = Math.round(roundedUsd * USD_TO_INR_RATE);
+    return {
+      plan,
+      months,
+      discountPercent,
+      amountCents: inrTotal * 100,
+      displayAmount: `INR ${inrTotal.toLocaleString("en-IN")}`,
+    };
+  }
+
+  return {
+    plan,
+    months,
+    discountPercent,
+    amountCents: Math.round(roundedUsd * 100),
+    displayAmount: `$${roundedUsd.toFixed(2)}`,
+  };
+}

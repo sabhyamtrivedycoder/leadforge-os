@@ -1400,13 +1400,24 @@
                   <p style="font-size:12px;color:var(--secondary);margin:4px 0 0;">${esc(p.tagline)}</p>
                   <ul class="clean">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
                 </div>
-                <button class="btn ${active ? "btn-secondary" : "btn-primary"}" ${active ? "disabled" : ""} data-plan="${p.slug}" style="width:100%;">
-                  ${active ? "Current plan" : `Switch to ${p.name}`}
+                <button type="button" class="btn ${active ? "btn-secondary" : "btn-primary"}" ${active ? "disabled" : ""} data-plan="${p.slug}" style="width:100%;">
+                  ${active ? "Current plan" : p.slug === "free" ? "Switch to Free" : `Checkout ${p.name}`}
                 </button>
               </div>
             `;
           }).join("")}
         </div>
+        ${(st.invoices || []).filter((i) => i.userId === u.id).length > 0 ? `
+          <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px;">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;">Invoices &amp; Receipts</div>
+            ${(st.invoices || []).filter((i) => i.userId === u.id).map((inv) => `
+              <div style="padding:10px 18px;border-bottom:1px solid #F1F0EC;display:flex;justify-content:space-between;gap:12px;font-size:12px;">
+                <div><span class="mono" style="font-weight:600;margin-right:8px;">${esc(inv.invoiceNumber)}</span><span style="text-transform:uppercase;color:var(--muted);">${esc(inv.planSlug)} &middot; ${esc(inv.interval)} &middot; ${esc(inv.method)}</span></div>
+                <div class="mono tabular">${esc(inv.displayAmount)} <span class="badge badge-emerald" style="margin-left:6px;">${esc(inv.status)}</span></div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
         <div class="card" style="padding:0;overflow:hidden;">
           <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;">Credit Usage Ledger</div>
           ${myUsage.map((ev) => `
@@ -1422,26 +1433,141 @@
       `;
       main.querySelectorAll("[data-plan]").forEach((btn) => {
         btn.onclick = () => {
-          const plan = PLANS.find((p) => p.slug === btn.dataset.plan);
-          if (!plan) return;
+          const slug = btn.dataset.plan;
+          if (slug === "free") {
+            const s = loadStore();
+            const usr = s.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
+            usr.planSlug = "free";
+            usr.quotaLimit = 10;
+            usr.leadsUsed = Math.min(usr.leadsUsed || 0, 10);
+            saveStore(s);
+            routeApp();
+            return;
+          }
+          window.__checkoutPlan = slug;
+          activeTab = "checkout";
+          renderAppTab("checkout");
+        };
+      });
+    } else if (tab === "checkout") {
+      const selSlug = window.__checkoutPlan === "pro" ? "pro" : "starter";
+      const planObj = PLANS.find((p) => p.slug === selSlug) || PLANS[1];
+      let interval = "monthly";
+      let currency = "USD";
+      let method = "sandbox_test";
+
+      const renderCheckout = () => {
+        const months = interval === "annual" ? 12 : 1;
+        const disc = interval === "annual" ? 0.8 : 1;
+        const usd = Math.round(planObj.price * months * disc * 100) / 100;
+        const amtLabel = currency === "INR" ? `INR ${Math.round(usd * 84).toLocaleString("en-IN")}` : `$${usd.toFixed(2)}`;
+        main.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <div>
+              <div class="eyebrow mono">Checkout</div>
+              <h1 style="font-size:23px;margin:2px 0 0;letter-spacing:-0.02em;">Upgrade to ${esc(planObj.name)}</h1>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="backBillingBtn">Back to plans</button>
+          </div>
+          <div id="chkReceiptBox"></div>
+          <div class="grid-2" style="align-items:start;">
+            <form id="chkForm" class="card" style="display:grid;gap:14px;">
+              <div class="grid-2" style="gap:10px;">
+                <div>
+                  <label class="field" for="chkInterval">Billing cycle</label>
+                  <select id="chkInterval">
+                    <option value="monthly" ${interval === "monthly" ? "selected" : ""}>Monthly</option>
+                    <option value="annual" ${interval === "annual" ? "selected" : ""}>Annual (Save 20%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field" for="chkCurrency">Currency</label>
+                  <select id="chkCurrency">
+                    <option value="USD" ${currency === "USD" ? "selected" : ""}>USD ($)</option>
+                    <option value="INR" ${currency === "INR" ? "selected" : ""}>INR (Rs)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="field" for="chkMethod">Payment method</label>
+                <select id="chkMethod">
+                  <option value="sandbox_test" ${method === "sandbox_test" ? "selected" : ""}>Sandbox test checkout (no charge)</option>
+                  <option value="stripe_card" ${method === "stripe_card" ? "selected" : ""}>Card via Stripe hosted checkout</option>
+                  <option value="razorpay_upi" ${method === "razorpay_upi" ? "selected" : ""}>UPI / Card via Razorpay</option>
+                </select>
+              </div>
+              <div>
+                <label class="field" for="chkName">Billing name</label>
+                <input id="chkName" required value="${esc(u.name)}" />
+              </div>
+              <div>
+                <label class="field" for="chkEmail">Billing email</label>
+                <input id="chkEmail" type="email" required value="${esc(u.email)}" />
+              </div>
+              <div>
+                <label class="field" for="chkTax">Company / GST / Tax ID (optional)</label>
+                <input id="chkTax" placeholder="Optional for receipt" />
+              </div>
+              <div class="alert alert-info">
+                For your safety, raw card numbers, CVVs, and UPI PINs are never collected on this page. Live charges run only through hosted Stripe/Razorpay gateways; sandbox mode completes immediately without charging a real card.
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Complete Order (${esc(amtLabel)})</button>
+            </form>
+            <div class="card" style="display:grid;gap:12px;font-size:13px;">
+              <strong style="font-size:14px;">Order Summary</strong>
+              <div style="display:flex;justify-content:space-between;"><span>${esc(planObj.name)} plan (${months} mo)</span><span class="mono">${planObj.limit.toLocaleString()} leads</span></div>
+              ${interval === "annual" ? `<div style="display:flex;justify-content:space-between;color:var(--emerald);"><span>Annual discount</span><span class="mono">-20%</span></div>` : ""}
+              <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #ECECE9;font-size:16px;font-weight:600;"><span>Total due</span><span class="mono">${esc(amtLabel)}</span></div>
+              <div style="font-size:12px;color:var(--muted);">Instant invoice receipt generated after confirmation.</div>
+            </div>
+          </div>
+        `;
+        main.querySelector("#backBillingBtn").onclick = () => { activeTab = "billing"; renderAppTab("billing"); };
+        main.querySelector("#chkInterval").onchange = (e) => { interval = e.target.value; renderCheckout(); };
+        main.querySelector("#chkCurrency").onchange = (e) => { currency = e.target.value; renderCheckout(); };
+        main.querySelector("#chkMethod").onchange = (e) => { method = e.target.value; };
+        main.querySelector("#chkForm").onsubmit = (e) => {
+          e.preventDefault();
           const s = loadStore();
           const usr = s.users.find((x) => x.id === localStorage.getItem(SESSION_KEY));
-          usr.planSlug = plan.slug;
-          usr.quotaLimit = plan.limit;
-          if (plan.slug !== "free") usr.leadsUsed = 0;
+          if (!usr) return;
+          if (!Array.isArray(s.invoices)) s.invoices = [];
+          const invNum = "INV-LF-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + uid("r").slice(-4).toUpperCase();
+          s.invoices.unshift({
+            id: uid("inv"),
+            invoiceNumber: invNum,
+            userId: usr.id,
+            planSlug: planObj.slug,
+            interval,
+            currency,
+            displayAmount: amtLabel,
+            method,
+            billingName: main.querySelector("#chkName").value.trim(),
+            billingEmail: main.querySelector("#chkEmail").value.trim(),
+            taxId: main.querySelector("#chkTax").value.trim(),
+            status: "paid_sandbox",
+            at: new Date().toISOString(),
+          });
+          usr.planSlug = planObj.slug;
+          usr.quotaLimit = planObj.limit;
+          usr.leadsUsed = 0;
           s.usage.unshift({
             id: uid("usg"),
             userId: usr.id,
-            type: "plan_change",
-            delta: plan.limit,
-            balance: remainingLeads(usr),
-            note: `Switched to ${plan.name} plan (${plan.limit} leads)`,
+            type: "plan_upgrade",
+            delta: planObj.limit,
+            balance: planObj.limit,
+            note: `${invNum}: ${planObj.name} (${amtLabel}, sandbox)`,
             at: new Date().toISOString(),
           });
           saveStore(s);
-          routeApp();
+          updateSidebar(usr);
+          const box = main.querySelector("#chkReceiptBox");
+          box.innerHTML = `<div class="alert alert-ok" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span><strong>Receipt ${esc(invNum)}</strong> — Upgraded to ${esc(planObj.name)} (${planObj.limit} leads). Sandbox test mode, no real card charged.</span><button type="button" class="btn btn-secondary btn-sm" id="printRecBtn">Print receipt</button></div>`;
+          box.querySelector("#printRecBtn").onclick = () => window.print();
         };
-      });
+      };
+      renderCheckout();
     }
   }
 
