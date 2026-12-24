@@ -259,6 +259,12 @@
           <div id="loginErr" class="alert alert-err hidden"></div>
           <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Log in</button>
         </form>
+        <div id="loginGoogleWrap" class="hidden" style="display:grid;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+            <span style="flex:1;height:1px;background:var(--border);"></span><span>or</span><span style="flex:1;height:1px;background:var(--border);"></span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="loginGoogleBtn" style="width:100%;padding:10px;">Continue with Google</button>
+        </div>
         <div style="text-align:center;font-size:12px;color:var(--muted);border-top:1px solid #ECECE9;padding-top:14px;">
           New here? <button class="nav-link" style="color:var(--cobalt);font-size:12px;" data-go="signup">Create account (10 free leads)</button>
         </div>
@@ -299,6 +305,12 @@
           <div id="signupErr" class="alert alert-err hidden"></div>
           <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Create account &amp; get 10 free leads</button>
         </form>
+        <div id="signupGoogleWrap" class="hidden" style="display:grid;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+            <span style="flex:1;height:1px;background:var(--border);"></span><span>or</span><span style="flex:1;height:1px;background:var(--border);"></span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="signupGoogleBtn" style="width:100%;padding:10px;">Continue with Google</button>
+        </div>
         <div style="text-align:center;font-size:12px;color:var(--muted);border-top:1px solid #ECECE9;padding-top:14px;">
           Already have an account? <button class="nav-link" style="color:var(--cobalt);font-size:12px;" data-go="login">Log in</button>
         </div>
@@ -1443,6 +1455,79 @@
 
   /* ==================== BOOT ==================== */
   routeApp();
+
+  /* ==================== OPTIONAL FIREBASE RUNTIME BRIDGE ==================== */
+  const fbCfg = window.LEADFORGE_FIREBASE_CONFIG || {};
+  const fbActive = Boolean(fbCfg.apiKey && fbCfg.authDomain && fbCfg.projectId && fbCfg.appId);
+  if (fbActive) {
+    Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js"),
+    ]).then(([fbApp, fbAuth, fbDb]) => {
+      const app = fbApp.getApps().length ? fbApp.getApp() : fbApp.initializeApp(fbCfg);
+      const auth = fbAuth.getAuth(app);
+      const db = fbDb.getFirestore(app);
+      const provider = new fbAuth.GoogleAuthProvider();
+
+      async function syncFirebaseUserToLocal(fbUser) {
+        const userRef = fbDb.doc(db, "users", fbUser.uid);
+        const snap = await fbDb.getDoc(userRef);
+        const now = new Date().toISOString();
+        let profileData;
+        if (!snap.exists()) {
+          profileData = {
+            id: fbUser.uid,
+            name: fbUser.displayName || (fbUser.email || "User").split("@")[0],
+            email: (fbUser.email || "").normalize("NFKC").trim().toLowerCase(),
+            role: "user",
+            planSlug: "free",
+            quotaLimit: 10,
+            leadsUsed: 0,
+            onboardingCompleted: false,
+            profile: null,
+            createdAt: now,
+          };
+          await fbDb.setDoc(userRef, profileData);
+          await fbDb.setDoc(fbDb.doc(db, "users", fbUser.uid, "usage", uid("usg")), {
+            type: "free_grant",
+            delta: 10,
+            balance: 10,
+            note: "Welcome grant: 10 free leads after signup",
+            at: now,
+          });
+        } else {
+          profileData = { id: fbUser.uid, ...snap.data() };
+        }
+        const st = loadStore();
+        const idx = st.users.findIndex((u) => u.id === fbUser.uid);
+        if (idx >= 0) st.users[idx] = { ...st.users[idx], ...profileData };
+        else st.users.push({ ...profileData, passwordHash: "firebase_auth" });
+        saveStore(st);
+        localStorage.setItem(SESSION_KEY, fbUser.uid);
+        routeApp();
+      }
+
+      document.getElementById("loginGoogleWrap")?.classList.remove("hidden");
+      document.getElementById("signupGoogleWrap")?.classList.remove("hidden");
+
+      const handleGoogle = async (errId) => {
+        const errEl = document.getElementById(errId);
+        if (errEl) errEl.classList.add("hidden");
+        try {
+          const cred = await fbAuth.signInWithPopup(auth, provider);
+          await syncFirebaseUserToLocal(cred.user);
+        } catch (err) {
+          if (errEl) {
+            errEl.textContent = err.message || "Google sign-in canceled.";
+            errEl.classList.remove("hidden");
+          }
+        }
+      };
+      document.getElementById("loginGoogleBtn")?.addEventListener("click", () => handleGoogle("loginErr"));
+      document.getElementById("signupGoogleBtn")?.addEventListener("click", () => handleGoogle("signupErr"));
+    }).catch(() => {});
+  }
 })();
 </script>
 </body>
