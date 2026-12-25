@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import type { PlanDefinition } from "@/lib/pricing";
+import { PLANS, type PlanDefinition } from "@/lib/pricing";
 
 interface BillingUser {
   id: string;
@@ -23,10 +23,10 @@ interface UsageEvent {
 }
 
 export default function PricingPage() {
-  const [plans, setPlans] = useState<PlanDefinition[]>([]);
+  const [plans, setPlans] = useState<PlanDefinition[]>(PLANS);
   const [user, setUser] = useState<BillingUser | null>(null);
   const [usage, setUsage] = useState<UsageEvent[]>([]);
-  const [billingMode, setBillingMode] = useState("sandbox");
+  const [billingMode, setBillingMode] = useState("razorpay");
   const [msg, setMsg] = useState<string | null>(null);
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
 
@@ -37,7 +37,7 @@ export default function PricingPage() {
       setPlans(d.plans || []);
       setUser(d.user || null);
       setUsage(d.usage || []);
-      setBillingMode(d.billingMode || "sandbox");
+      setBillingMode(d.billingMode || "razorpay");
     }
   }, []);
 
