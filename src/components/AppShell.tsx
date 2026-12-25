@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <footer className="border-t border-[#E6E5E1] bg-white py-6">
           <div className="max-w-[1160px] mx-auto px-6 flex items-center justify-between text-[12px] text-[#71717A] flex-wrap gap-2">
             <span>LeadForge — Real public sources, clear quotas, zero fake data.</span>
-            <span>10 free leads after login. Sandbox billing mode.</span>
+            <span>10 free leads after login. Secured by Razorpay.</span>
           </div>
         </footer>
       </div>
