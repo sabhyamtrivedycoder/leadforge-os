@@ -3,11 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   attachSessionCookie,
-  createSessionToken,
-  createUserAccount,
+  createSessionTokenAsync,
+  createUserAccountAsync,
+  findUserByEmailAsync,
   normalizeAuthEmail,
 } from "@/lib/auth";
-import { queryOne } from "@/lib/db/client";
 import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 import type { SafeUser } from "@/lib/auth";
 
@@ -74,42 +74,17 @@ export async function POST(req: NextRequest) {
     }
 
     const email = normalizeAuthEmail(fbUser.email);
-    const existing = queryOne<{
-      id: string;
-      email: string;
-      name: string;
-      role: string;
-      plan_slug: string;
-      lead_quota_limit: number;
-      leads_used: number;
-      onboarding_completed: number;
-      created_at: string;
-    }>("SELECT * FROM users WHERE email = ?", [email]);
-
-    let user: SafeUser;
-    if (existing) {
-      user = {
-        id: existing.id,
-        email: existing.email,
-        name: existing.name,
-        role: existing.role === "admin" ? "admin" : "user",
-        plan_slug: (existing.plan_slug as SafeUser["plan_slug"]) || "free",
-        lead_quota_limit: Number(existing.lead_quota_limit),
-        leads_used: Number(existing.leads_used),
-        leads_remaining: Math.max(0, Number(existing.lead_quota_limit) - Number(existing.leads_used)),
-        onboarding_completed: Boolean(existing.onboarding_completed),
-        created_at: existing.created_at,
-      };
-    } else {
+    let user: SafeUser | null = await findUserByEmailAsync(email);
+    if (!user) {
       const randomPassword = crypto.randomBytes(24).toString("hex");
-      user = createUserAccount({
+      user = await createUserAccountAsync({
         name: fbUser.displayName || email.split("@")[0],
         email,
         password: randomPassword,
       });
     }
 
-    const { token, expiresAt } = createSessionToken(user.id);
+    const { token, expiresAt } = await createSessionTokenAsync(user.id);
     const res = NextResponse.json({ user });
     attachSessionCookie(res, token, expiresAt);
     return res;

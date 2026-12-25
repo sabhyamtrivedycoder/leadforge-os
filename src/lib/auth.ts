@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { execute, queryOne } from "@/lib/db/client";
+import { hasNeonDb, neonExecute, neonQueryOne } from "@/lib/db/neon";
 import { ensurePlansCatalog } from "@/lib/db/seed";
 import { getPlan } from "@/lib/pricing";
 import { createId } from "@/lib/security/crypto";
@@ -183,6 +184,9 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
   try {
     const store = await cookies();
     const token = store.get(SESSION_COOKIE_NAME)?.value;
+    if (hasNeonDb()) {
+      return await getUserBySessionTokenAsync(token);
+    }
     return getUserBySessionToken(token);
   } catch {
     return null;
@@ -303,5 +307,143 @@ export function changeUserPlan(userId: string, planSlug: string): SafeUser {
   );
 
   const updated = queryOne<RawUserRow>("SELECT * FROM users WHERE id = ?", [userId])!;
+  return toSafeUser(updated);
+}
+
+/* ==================== ASYNC DUAL-MODE (NEON POSTGRES + SQLITE) ==================== */
+
+export async function findUserByEmailAsync(email: string): Promise<SafeUser | null> {
+  const normalizedEmail = normalizeAuthEmail(email);
+  if (hasNeonDb()) {
+    const row = await neonQueryOne<RawUserRow>("SELECT * FROM users WHERE email = ?", [normalizedEmail]);
+    return row ? toSafeUser(row) : null;
+  }
+  ensurePlansCatalog();
+  const row = queryOne<RawUserRow>("SELECT * FROM users WHERE email = ?", [normalizedEmail]);
+  return row ? toSafeUser(row) : null;
+}
+
+export async function createUserAccountAsync(input: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<SafeUser> {
+  if (!hasNeonDb()) return createUserAccount(input);
+
+  const normalizedEmail = normalizeAuthEmail(input.email);
+  const existing = await neonQueryOne("SELECT id FROM users WHERE email = ?", [normalizedEmail]);
+  if (existing) {
+    throw new Error("An account with this email already exists.");
+  }
+
+  const freePlan = getPlan("free");
+  const id = createId("usr");
+  const now = new Date().toISOString();
+  const passwordHash = hashPassword(input.password);
+  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const role: "admin" | "user" = adminEmail && normalizedEmail === adminEmail ? "admin" : "user";
+
+  await neonExecute(
+    `INSERT INTO users (
+       id, email, name, password_hash, role, plan_slug, lead_quota_limit, leads_used,
+       onboarding_completed, billing_mode, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 'live', ?, ?)`,
+    [id, normalizedEmail, input.name.trim(), passwordHash, role, freePlan.slug, freePlan.leadLimit, now, now]
+  );
+
+  await neonExecute(
+    `INSERT INTO usage_events (id, user_id, event_type, delta, balance_after, note, lead_id, created_at)
+     VALUES (?, ?, 'free_grant', ?, ?, ?, NULL, ?)`,
+    [
+      createId("usg"),
+      id,
+      freePlan.leadLimit,
+      freePlan.leadLimit,
+      "Welcome grant: 10 free leads on signup",
+      now,
+    ]
+  );
+
+  const row = (await neonQueryOne<RawUserRow>("SELECT * FROM users WHERE id = ?", [id]))!;
+  return toSafeUser(row);
+}
+
+export async function authenticateUserAsync(email: string, password: string): Promise<SafeUser | null> {
+  if (!hasNeonDb()) return authenticateUser(email, password);
+  const normalizedEmail = normalizeAuthEmail(email);
+  const row = await neonQueryOne<RawUserRow>("SELECT * FROM users WHERE email = ?", [normalizedEmail]);
+  if (!row) return null;
+  if (!verifyPassword(password, row.password_hash)) return null;
+  return toSafeUser(row);
+}
+
+export async function createSessionTokenAsync(userId: string): Promise<{ token: string; expiresAt: string }> {
+  if (!hasNeonDb()) return createSessionToken(userId);
+  const token = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashSessionToken(token);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  await neonExecute(
+    `INSERT INTO sessions (id, token_hash, user_id, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+    [createId("ses"), tokenHash, userId, expiresAt, now.toISOString()]
+  );
+  return { token, expiresAt };
+}
+
+export async function getUserBySessionTokenAsync(rawToken: string | undefined | null): Promise<SafeUser | null> {
+  if (!rawToken) return null;
+  if (!hasNeonDb()) return getUserBySessionToken(rawToken);
+  const tokenHash = hashSessionToken(rawToken);
+  const row = await neonQueryOne<RawUserRow & { expires_at: string }>(
+    `SELECT u.*, s.expires_at
+     FROM sessions s
+     JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ?`,
+    [tokenHash]
+  );
+  if (!row) return null;
+  if (new Date(row.expires_at).getTime() <= Date.now()) {
+    await neonExecute("DELETE FROM sessions WHERE token_hash = ?", [tokenHash]);
+    return null;
+  }
+  return toSafeUser(row);
+}
+
+export async function deleteSessionByTokenAsync(rawToken: string | undefined | null): Promise<void> {
+  if (!rawToken) return;
+  if (!hasNeonDb()) return deleteSessionByToken(rawToken);
+  await neonExecute("DELETE FROM sessions WHERE token_hash = ?", [hashSessionToken(rawToken)]);
+}
+
+export async function changeUserPlanAsync(userId: string, planSlug: string): Promise<SafeUser> {
+  if (!hasNeonDb()) return changeUserPlan(userId, planSlug);
+  const plan = getPlan(planSlug);
+  const now = new Date().toISOString();
+  const row = await neonQueryOne<RawUserRow>("SELECT * FROM users WHERE id = ?", [userId]);
+  if (!row) throw new Error("User not found");
+
+  const nextLimit = plan.leadLimit;
+  const nextUsed = plan.slug === "free" ? Math.min(Number(row.leads_used), nextLimit) : 0;
+  const balanceAfter = Math.max(0, nextLimit - nextUsed);
+
+  await neonExecute(
+    `UPDATE users SET plan_slug = ?, lead_quota_limit = ?, leads_used = ?, updated_at = ? WHERE id = ?`,
+    [plan.slug, nextLimit, nextUsed, now, userId]
+  );
+  await neonExecute(
+    `INSERT INTO usage_events (id, user_id, event_type, delta, balance_after, note, lead_id, created_at)
+     VALUES (?, ?, 'plan_upgrade', ?, ?, ?, NULL, ?)`,
+    [
+      createId("usg"),
+      userId,
+      nextLimit,
+      balanceAfter,
+      `Switched to ${plan.name} plan (${plan.leadLimit} leads)`,
+      now,
+    ]
+  );
+
+  const updated = (await neonQueryOne<RawUserRow>("SELECT * FROM users WHERE id = ?", [userId]))!;
   return toSafeUser(updated);
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { attachSessionCookie, authenticateUser, createSessionToken } from "@/lib/auth";
+import { attachSessionCookie, authenticateUserAsync, createSessionTokenAsync } from "@/lib/auth";
 import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 
 export const dynamic = "force-dynamic";
@@ -24,12 +24,12 @@ export async function POST(req: NextRequest) {
   const acctLimited = enforceRouteRateLimit(req, "auth_login_acct", 8, 15 * 60_000, emailKey);
   if (acctLimited) return acctLimited;
 
-  const user = authenticateUser(parsed.data.email, parsed.data.password);
+  const user = await authenticateUserAsync(parsed.data.email, parsed.data.password);
   if (!user) {
     return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
   }
 
-  const { token, expiresAt } = createSessionToken(user.id);
+  const { token, expiresAt } = await createSessionTokenAsync(user.id);
   const res = NextResponse.json({ user });
   attachSessionCookie(res, token, expiresAt);
   return res;

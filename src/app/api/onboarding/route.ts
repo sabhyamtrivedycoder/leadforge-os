@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db/client";
+import { hasNeonDb, neonExecute, neonQueryOne } from "@/lib/db/neon";
 import { createId } from "@/lib/security/crypto";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,9 @@ const OnboardingSchema = z.object({
 export async function GET() {
   const { user, error } = await requireApiUser();
   if (error) return error;
-  const profile = queryOne("SELECT * FROM user_profiles WHERE user_id = ?", [user.id]);
+  const profile = hasNeonDb()
+    ? await neonQueryOne("SELECT * FROM user_profiles WHERE user_id = ?", [user.id])
+    : queryOne("SELECT * FROM user_profiles WHERE user_id = ?", [user.id]);
   return NextResponse.json({ profile: profile || null, completed: user.onboarding_completed });
 }
 
@@ -40,8 +43,7 @@ export async function POST(req: NextRequest) {
   const d = parsed.data;
   const now = new Date().toISOString();
 
-  execute(
-    `INSERT INTO user_profiles (
+  const upsertProfileSql = `INSERT INTO user_profiles (
        user_id, offering, offering_type, target_category, ideal_customer, target_location,
        ticket_size, preferred_sources_json, priority_signals_json, operating_mode, completed_at, updated_at
      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -56,48 +58,61 @@ export async function POST(req: NextRequest) {
        priority_signals_json = excluded.priority_signals_json,
        operating_mode = excluded.operating_mode,
        completed_at = excluded.completed_at,
-       updated_at = excluded.updated_at`,
-    [
+       updated_at = excluded.updated_at`;
+  const profileParams = [
+    user.id,
+    d.offering,
+    d.offering_type,
+    d.target_category,
+    d.ideal_customer,
+    d.target_location,
+    d.ticket_size,
+    JSON.stringify(d.preferred_sources),
+    JSON.stringify(d.priority_signals),
+    d.operating_mode,
+    now,
+    now,
+  ];
+
+  if (hasNeonDb()) {
+    await neonExecute(upsertProfileSql, profileParams);
+    await neonExecute("UPDATE users SET onboarding_completed = 1, updated_at = ? WHERE id = ?", [
+      now,
       user.id,
-      d.offering,
-      d.offering_type,
-      d.target_category,
-      d.ideal_customer,
-      d.target_location,
-      d.ticket_size,
-      JSON.stringify(d.preferred_sources),
-      JSON.stringify(d.priority_signals),
-      d.operating_mode,
+    ]);
+  } else {
+    execute(upsertProfileSql, profileParams);
+    execute("UPDATE users SET onboarding_completed = 1, updated_at = ? WHERE id = ?", [
       now,
-      now,
-    ]
-  );
+      user.id,
+    ]);
+  }
 
-  execute("UPDATE users SET onboarding_completed = 1, updated_at = ? WHERE id = ?", [now, user.id]);
-
-  // Create the user's first real campaign from their clarity brief if they have none yet
-  const existingCamp = queryOne("SELECT id FROM campaigns WHERE user_id = ? LIMIT 1", [user.id]);
+  // Create the user's first real campaign from their clarity brief if running local SQLite
   let campaignId: string | null = null;
-  if (!existingCamp) {
-    campaignId = createId("cmp");
-    execute(
-      `INSERT INTO campaigns (
-         id, user_id, name, category, mode, product_brief, target_brief, icp_refinements_json,
-         confidence_threshold, credit_budget_cap, daily_send_cap, send_window_start,
-         send_window_end, timezone, schedule_minutes, status, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, '[]', 0.72, 100, 25, 9, 18, 'Asia/Kolkata', 60, 'active', ?, ?)`,
-      [
-        campaignId,
-        user.id,
-        `${d.offering_type} — ${d.target_location}`,
-        d.target_category,
-        d.operating_mode,
-        d.offering,
-        `${d.ideal_customer} (${d.target_location}) | Signals: ${d.priority_signals.join(", ")}`,
-        now,
-        now,
-      ]
-    );
+  if (!hasNeonDb()) {
+    const existingCamp = queryOne("SELECT id FROM campaigns WHERE user_id = ? LIMIT 1", [user.id]);
+    if (!existingCamp) {
+      campaignId = createId("cmp");
+      execute(
+        `INSERT INTO campaigns (
+           id, user_id, name, category, mode, product_brief, target_brief, icp_refinements_json,
+           confidence_threshold, credit_budget_cap, daily_send_cap, send_window_start,
+           send_window_end, timezone, schedule_minutes, status, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, '[]', 0.72, 100, 25, 9, 18, 'Asia/Kolkata', 60, 'active', ?, ?)`,
+        [
+          campaignId,
+          user.id,
+          `${d.offering_type} — ${d.target_location}`,
+          d.target_category,
+          d.operating_mode,
+          d.offering,
+          `${d.ideal_customer} (${d.target_location}) | Signals: ${d.priority_signals.join(", ")}`,
+          now,
+          now,
+        ]
+      );
+    }
   }
 
   return NextResponse.json({ saved: true, completed: true, campaignId });

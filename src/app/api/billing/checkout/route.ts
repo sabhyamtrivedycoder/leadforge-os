@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { changeUserPlan, requireApiUser } from "@/lib/auth";
+import { changeUserPlanAsync, requireApiUser } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db/client";
+import { hasNeonDb, neonExecute, neonQueryAll, neonQueryOne } from "@/lib/db/neon";
 import { calculateServerOrderAmount } from "@/lib/pricing";
 import {
   createRazorpayOrder,
@@ -51,10 +52,15 @@ export async function GET() {
   const { user, error } = await requireApiUser();
   if (error) return error;
 
-  const invoices = queryAll(
-    "SELECT * FROM invoices WHERE user_id = ? ORDER BY created_at DESC LIMIT 30",
-    [user.id]
-  );
+  const invoices = hasNeonDb()
+    ? await neonQueryAll(
+        "SELECT * FROM invoices WHERE user_id = ? ORDER BY created_at DESC LIMIT 30",
+        [user.id]
+      )
+    : queryAll(
+        "SELECT * FROM invoices WHERE user_id = ? ORDER BY created_at DESC LIMIT 30",
+        [user.id]
+      );
   const razorpayReady = isRazorpayConfigured();
   const sandboxAllowed =
     process.env.NODE_ENV !== "production" || process.env.ALLOW_SANDBOX_BILLING === "true";
@@ -97,10 +103,15 @@ export async function POST(req: NextRequest) {
   ]);
 
   // Prevent duplicate orders/double-charging on retry or double-click
-  const existing = queryOne<InvoiceRecord>(
-    "SELECT * FROM invoices WHERE idempotency_key = ? AND user_id = ?",
-    [idempotencyKey, user.id]
-  );
+  const existing = hasNeonDb()
+    ? await neonQueryOne<InvoiceRecord>(
+        "SELECT * FROM invoices WHERE idempotency_key = ? AND user_id = ?",
+        [idempotencyKey, user.id]
+      )
+    : queryOne<InvoiceRecord>(
+        "SELECT * FROM invoices WHERE idempotency_key = ? AND user_id = ?",
+        [idempotencyKey, user.id]
+      );
   if (existing) {
     const pricedExisting = calculateServerOrderAmount(
       existing.plan_slug,
@@ -219,35 +230,41 @@ export async function POST(req: NextRequest) {
 
   const status = gatewayMode === "sandbox" ? "paid_sandbox" : "pending_gateway";
 
-  execute(
-    `INSERT INTO invoices (
+  const insertInvSql = `INSERT INTO invoices (
        id, invoice_number, user_id, plan_slug, billing_interval, currency, amount_cents,
        payment_method, billing_name, billing_email, company_tax_id, idempotency_key,
        gateway_mode, gateway_order_id, status, created_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      invId,
-      invNum,
-      user.id,
-      priced.plan.slug,
-      d.interval,
-      d.currency,
-      priced.amountCents,
-      d.paymentMethod,
-      cleanBillingName,
-      cleanBillingEmail,
-      cleanTaxId,
-      idempotencyKey,
-      gatewayMode,
-      gatewayOrderId,
-      status,
-      now,
-    ]
-  );
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  const insertInvParams = [
+    invId,
+    invNum,
+    user.id,
+    priced.plan.slug,
+    d.interval,
+    d.currency,
+    priced.amountCents,
+    d.paymentMethod,
+    cleanBillingName,
+    cleanBillingEmail,
+    cleanTaxId,
+    idempotencyKey,
+    gatewayMode,
+    gatewayOrderId,
+    status,
+    now,
+  ];
+  if (hasNeonDb()) {
+    await neonExecute(insertInvSql, insertInvParams);
+  } else {
+    execute(insertInvSql, insertInvParams);
+  }
 
   // Upgrade account immediately only in sandbox mode; live/test Razorpay upgrades exclusively after HMAC signature verification!
-  const updatedUser = gatewayMode === "sandbox" ? changeUserPlan(user.id, priced.plan.slug) : user;
-  const invoice = queryOne("SELECT * FROM invoices WHERE id = ?", [invId]);
+  const updatedUser =
+    gatewayMode === "sandbox" ? await changeUserPlanAsync(user.id, priced.plan.slug) : user;
+  const invoice = hasNeonDb()
+    ? await neonQueryOne("SELECT * FROM invoices WHERE id = ?", [invId])
+    : queryOne("SELECT * FROM invoices WHERE id = ?", [invId]);
 
   return NextResponse.json(
     {

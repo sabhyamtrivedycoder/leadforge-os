@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { changeUserPlan, requireApiUser } from "@/lib/auth";
+import { changeUserPlanAsync, requireApiUser } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db/client";
+import { hasNeonDb, neonExecute, neonQueryOne } from "@/lib/db/neon";
 import { calculateServerOrderAmount } from "@/lib/pricing";
 import { verifyRazorpayPaymentSignature } from "@/lib/razorpay";
 import { enforceRouteRateLimit } from "@/lib/security/http-guard";
@@ -59,10 +60,15 @@ export async function POST(req: NextRequest) {
   const { invoiceId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data;
 
   // Owner-scoped invoice lookup (prevents IDOR cross-account upgrades)
-  const invoice = queryOne<InvoiceRow>(
-    "SELECT * FROM invoices WHERE id = ? AND user_id = ? AND gateway_mode = 'razorpay'",
-    [invoiceId, user.id]
-  );
+  const invoice = hasNeonDb()
+    ? await neonQueryOne<InvoiceRow>(
+        "SELECT * FROM invoices WHERE id = ? AND user_id = ? AND gateway_mode = 'razorpay'",
+        [invoiceId, user.id]
+      )
+    : queryOne<InvoiceRow>(
+        "SELECT * FROM invoices WHERE id = ? AND user_id = ? AND gateway_mode = 'razorpay'",
+        [invoiceId, user.id]
+      );
   if (!invoice) {
     return NextResponse.json({ error: "Razorpay invoice not found." }, { status: 404 });
   }
@@ -103,13 +109,22 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  execute(
-    "UPDATE invoices SET status = 'paid_live', gateway_payment_id = ? WHERE id = ? AND user_id = ?",
-    [razorpay_payment_id, invoice.id, user.id]
-  );
+  if (hasNeonDb()) {
+    await neonExecute(
+      "UPDATE invoices SET status = 'paid_live', gateway_payment_id = ? WHERE id = ? AND user_id = ?",
+      [razorpay_payment_id, invoice.id, user.id]
+    );
+  } else {
+    execute(
+      "UPDATE invoices SET status = 'paid_live', gateway_payment_id = ? WHERE id = ? AND user_id = ?",
+      [razorpay_payment_id, invoice.id, user.id]
+    );
+  }
 
-  const updatedUser = changeUserPlan(user.id, invoice.plan_slug);
-  const updatedInvoice = queryOne("SELECT * FROM invoices WHERE id = ?", [invoice.id]);
+  const updatedUser = await changeUserPlanAsync(user.id, invoice.plan_slug);
+  const updatedInvoice = hasNeonDb()
+    ? await neonQueryOne("SELECT * FROM invoices WHERE id = ?", [invoice.id])
+    : queryOne("SELECT * FROM invoices WHERE id = ?", [invoice.id]);
 
   return NextResponse.json({
     verified: true,

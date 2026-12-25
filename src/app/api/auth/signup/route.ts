@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { attachSessionCookie, createSessionToken, createUserAccount } from "@/lib/auth";
+import { attachSessionCookie, createSessionTokenAsync, createUserAccountAsync } from "@/lib/auth";
 import { enforceRouteRateLimit } from "@/lib/security/http-guard";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +22,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: msg }, { status: 400 });
     }
 
-    const user = createUserAccount(parsed.data);
-    const { token, expiresAt } = createSessionToken(user.id);
+    const user = await createUserAccountAsync(parsed.data);
+    const { token, expiresAt } = await createSessionTokenAsync(user.id);
     const res = NextResponse.json({ user }, { status: 201 });
     attachSessionCookie(res, token, expiresAt);
     return res;

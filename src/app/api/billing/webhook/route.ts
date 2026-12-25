@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { changeUserPlan } from "@/lib/auth";
+import { changeUserPlanAsync } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db/client";
+import { hasNeonDb, neonExecute, neonQueryOne } from "@/lib/db/neon";
 import { verifyWebhookSignature } from "@/lib/security/crypto";
 
 export const dynamic = "force-dynamic";
@@ -98,19 +99,27 @@ export async function POST(req: NextRequest) {
   const headerEventId = req.headers.get("x-razorpay-event-id")?.trim();
   const eventId =
     headerEventId || event.id || crypto.createHash("sha256").update(rawBody).digest("hex");
-  const alreadyProcessed = queryOne("SELECT event_id FROM processed_webhooks WHERE event_id = ?", [
-    eventId,
-  ]);
+  const alreadyProcessed = hasNeonDb()
+    ? await neonQueryOne("SELECT event_id FROM processed_webhooks WHERE event_id = ?", [eventId])
+    : queryOne("SELECT event_id FROM processed_webhooks WHERE event_id = ?", [eventId]);
   if (alreadyProcessed) {
     return NextResponse.json({ received: true, replayIgnored: true });
   }
 
   const now = new Date().toISOString();
-  execute("INSERT INTO processed_webhooks (event_id, provider, processed_at) VALUES (?, ?, ?)", [
-    eventId,
-    provider,
-    now,
-  ]);
+  if (hasNeonDb()) {
+    await neonExecute("INSERT INTO processed_webhooks (event_id, provider, processed_at) VALUES (?, ?, ?)", [
+      eventId,
+      provider,
+      now,
+    ]);
+  } else {
+    execute("INSERT INTO processed_webhooks (event_id, provider, processed_at) VALUES (?, ?, ?)", [
+      eventId,
+      provider,
+      now,
+    ]);
+  }
 
   if (provider === "razorpay") {
     const paymentEntity = event.payload?.payment?.entity;
@@ -124,10 +133,15 @@ export async function POST(req: NextRequest) {
       if (!orderId) {
         return NextResponse.json({ received: true, ignored: "missing_order_id" });
       }
-      const invoice = queryOne<InvoiceRow>(
-        "SELECT id, user_id, plan_slug, currency, amount_cents, status FROM invoices WHERE gateway_order_id = ? AND gateway_mode = 'razorpay'",
-        [orderId]
-      );
+      const invoice = hasNeonDb()
+        ? await neonQueryOne<InvoiceRow>(
+            "SELECT id, user_id, plan_slug, currency, amount_cents, status FROM invoices WHERE gateway_order_id = ? AND gateway_mode = 'razorpay'",
+            [orderId]
+          )
+        : queryOne<InvoiceRow>(
+            "SELECT id, user_id, plan_slug, currency, amount_cents, status FROM invoices WHERE gateway_order_id = ? AND gateway_mode = 'razorpay'",
+            [orderId]
+          );
       if (!invoice) {
         return NextResponse.json({ received: true, ignored: "invoice_not_found" });
       }
@@ -140,22 +154,36 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Paid amount or currency mismatch." }, { status: 400 });
       }
       if (invoice.status !== "paid_live") {
-        execute(
-          "UPDATE invoices SET status = 'paid_live', gateway_payment_id = COALESCE(?, gateway_payment_id) WHERE id = ?",
-          [paymentId, invoice.id]
-        );
+        if (hasNeonDb()) {
+          await neonExecute(
+            "UPDATE invoices SET status = 'paid_live', gateway_payment_id = COALESCE(?, gateway_payment_id) WHERE id = ?",
+            [paymentId, invoice.id]
+          );
+        } else {
+          execute(
+            "UPDATE invoices SET status = 'paid_live', gateway_payment_id = COALESCE(?, gateway_payment_id) WHERE id = ?",
+            [paymentId, invoice.id]
+          );
+        }
         if (invoice.plan_slug === "starter" || invoice.plan_slug === "pro") {
-          changeUserPlan(invoice.user_id, invoice.plan_slug);
+          await changeUserPlanAsync(invoice.user_id, invoice.plan_slug);
         }
       }
       return NextResponse.json({ received: true, upgraded: invoice.status !== "paid_live" });
     }
 
     if (event.event === "payment.failed" && orderId) {
-      execute(
-        "UPDATE invoices SET status = 'failed' WHERE gateway_order_id = ? AND status = 'pending_gateway'",
-        [orderId]
-      );
+      if (hasNeonDb()) {
+        await neonExecute(
+          "UPDATE invoices SET status = 'failed' WHERE gateway_order_id = ? AND status = 'pending_gateway'",
+          [orderId]
+        );
+      } else {
+        execute(
+          "UPDATE invoices SET status = 'failed' WHERE gateway_order_id = ? AND status = 'pending_gateway'",
+          [orderId]
+        );
+      }
       return NextResponse.json({ received: true, markedFailed: true });
     }
 
@@ -164,12 +192,19 @@ export async function POST(req: NextRequest) {
 
   // Fallback Stripe compatibility path
   if (event.userId && (event.planSlug === "starter" || event.planSlug === "pro")) {
-    changeUserPlan(event.userId, event.planSlug);
+    await changeUserPlanAsync(event.userId, event.planSlug);
     if (event.invoiceId) {
-      execute("UPDATE invoices SET status = 'paid_live' WHERE id = ? AND user_id = ?", [
-        event.invoiceId,
-        event.userId,
-      ]);
+      if (hasNeonDb()) {
+        await neonExecute("UPDATE invoices SET status = 'paid_live' WHERE id = ? AND user_id = ?", [
+          event.invoiceId,
+          event.userId,
+        ]);
+      } else {
+        execute("UPDATE invoices SET status = 'paid_live' WHERE id = ? AND user_id = ?", [
+          event.invoiceId,
+          event.userId,
+        ]);
+      }
     }
   }
 
